@@ -1,6 +1,6 @@
 {
   "repository": "Nondual-Observer/cuckoo-v2",
-  "file_count": 79,
+  "file_count": 81,
   "files_sha256": {
     ".gitignore": "4af80f397b3c80e1d40b728e8d4e724a5f532836b5e3eee8807aa7d39418a127",
     "CITATION.cff": "0597a21e32157305168fe506d5ffb1813a72e95738bbd7cc09831041a76ccd15",
@@ -22,6 +22,7 @@
     "benchmarks/bonsai25_81k_ifbench_300_FINAL_report.json": "e182fc41ca430b7ddc3857fa45a9d10f7c7bbc16262584f0dbeb8b257f8e7aac",
     "benchmarks/bonsai25_lcbv6_89_partial_grade.json": "8ecfe6c65767cb59d29510f60fb92a979f49de759ed79f01fd85a62be1236dbe",
     "benchmarks/cat0_v2_multi_needle_65k_229k_report.json": "1c06d8040204fc25ecc485784598d3252454e8e82c91d7eb5a8852dc83b60997",
+    "benchmarks/exact_sums_65k_prompts.json": "25f91552083c078991b320b5193ff52ef509d45568202dcf1b2cdc05b4958651",
     "benchmarks/exp06_bonsai25_mlx_scaling_results.json": "f9481e9d024cee8288db8499b362669ae36a876cdb002d7808f1a5ae0af5ef6d",
     "benchmarks/exp08_prefill_bonsai25_mlx.json": "2da7dc756b0dd33fee1da9af4df27042ad32c1c6aec278d8302768e218ac7c5f",
     "benchmarks/pareto_v33_summary.json": "b46db534104762dad7691e4338cb52b7dc80f4bd6f79d09a97e25560e87ee342",
@@ -32,6 +33,7 @@
     "benchmarks/results_05_qwen35_4b_e2e_v4_stack.json": "dcf6e25fec7801136584d8a8cd4715f9a1e16e5ee4b2c5ee7efec9cef46af0c4",
     "benchmarks/results_08_rope_split_h192_kv_27b.json": "f07187410ba7fe4dc32ec3b7f61abd68dc874b294824dd067b33ab0cf6161e4b",
     "benchmarks/results_10_bonsai25_vs_cuckoo_vs_bf16_27b.json": "f696a33cdbb24c7a9ea5f05cf3c7a770d79b9f23e2a28862ad3ee0ede5ca0962",
+    "benchmarks/results_cuckoo_v2_exact_sums_65k.json": "da14a14b9f08420dbdba8726488f4fc7bf80a8678b2e9e4a74f83c010fb145e7",
     "benchmarks/v35_81k_gpqa_diamond_198_FINAL_report.json": "20b353b5f3fb2fc624683fbb9316d3c0de9cd4dd7a64265beca4ee8be3109f57",
     "benchmarks/v35_81k_ifbench_300_FINAL_report.json": "0ddbc2e8553faa51888aa79a67527b1ed0d45dcb5d077c922c81ac8a55d82f40",
     "benchmarks/v35_aalcr_100_128k_report.json": "2b213364065b599d7d209875fea97545a4ec1fdd841d3ca600393ed765e8d6f4",
