@@ -381,7 +381,7 @@ def dequant_u4_planar32(
             key = (str(packed_u8.device), int(out_dtype == torch.bfloat16))
             buf = scratch_buf.get(key)
             if buf is None or buf.numel() < need:
-                buf = torch.empty((max(need, 32768 * 5120),), dtype=out_dtype, device=packed_u8.device)
+                buf = torch.empty((need,), dtype=out_dtype, device=packed_u8.device)
                 scratch_buf[key] = buf
             out = buf[:need].view(R, C)
         else:

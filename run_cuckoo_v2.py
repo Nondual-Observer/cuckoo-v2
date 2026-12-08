@@ -119,8 +119,8 @@ def inspect_sph_header_stream(stream: io.BufferedIOBase) -> dict[str, Any]:
     if len(raw_meta) != 8:
         raise ValueError("Truncated SPH header prefix")
     version, hdr_len = struct.unpack("<II", raw_meta)
-    if version != 3 or hdr_len <= 0 or (16 + hdr_len) % 64 != 0:
-        raise ValueError(f"Invalid SPH header version={version} or unaligned hdr_len={hdr_len}")
+    if version != 3 or hdr_len <= 0 or hdr_len > 64 * 1024 * 1024 or (16 + hdr_len) % 64 != 0:
+        raise ValueError(f"Invalid SPH header version={version} or unaligned/oversized hdr_len={hdr_len}")
     hdr_bytes = stream.read(hdr_len)
     if len(hdr_bytes) != hdr_len:
         raise ValueError("Truncated SPH JSON header")
@@ -183,6 +183,62 @@ def _strip_think_for_history(text: str) -> str:
     if "</think>" in text:
         return text.split("</think>", 1)[1].strip()
     return text.strip()
+
+
+class _IncrementalBPEDecoder:
+    """O(1) per-token UTF-8-safe incremental BPE stream decoder (avoids O(N^2) full-trace re-decode)."""
+
+    def __init__(self, tok: Any, anchor_tokens: int = 8) -> None:
+        self._tok = tok
+        self._anchor_n = max(1, int(anchor_tokens))
+        self._all_ids: list[int] = []
+        self._emitted_idx = 0
+        self._emitted_parts: list[str] = []
+
+    def push(self, new_ids: list[int]) -> str:
+        if not new_ids:
+            return ""
+        self._all_ids.extend(new_ids)
+        start = max(0, self._emitted_idx - self._anchor_n)
+        prefix = self._tok.decode(self._all_ids[start : self._emitted_idx], skip_special_tokens=False)
+        full = self._tok.decode(self._all_ids[start:], skip_special_tokens=False)
+        delta = full[len(prefix) :] if full.startswith(prefix) else self._tok.decode(self._all_ids[self._emitted_idx :], skip_special_tokens=False)
+        # Hold back incomplete multi-byte UTF-8 sequences until the completing byte token arrives
+        if delta.endswith("\ufffd"):
+            return ""
+        self._emitted_idx = len(self._all_ids)
+        if delta:
+            self._emitted_parts.append(delta)
+        return delta
+
+    def flush(self, final_ids: list[int] | None = None) -> tuple[str, str]:
+        if final_ids is not None and len(final_ids) > len(self._all_ids):
+            self._all_ids = list(final_ids)
+        tail = ""
+        if self._emitted_idx < len(self._all_ids):
+            start = max(0, self._emitted_idx - self._anchor_n)
+            prefix = self._tok.decode(self._all_ids[start : self._emitted_idx], skip_special_tokens=False)
+            full = self._tok.decode(self._all_ids[start:], skip_special_tokens=False)
+            tail = full[len(prefix) :] if full.startswith(prefix) else self._tok.decode(self._all_ids[self._emitted_idx :], skip_special_tokens=False)
+            self._emitted_idx = len(self._all_ids)
+            if tail:
+                self._emitted_parts.append(tail)
+        return tail, "".join(self._emitted_parts)
+
+
+def _validate_cli_args(args: argparse.Namespace) -> None:
+    if args.max_new <= 0:
+        raise ValueError(f"--max-new must be > 0, got {args.max_new}")
+    if args.init_seq <= 0:
+        raise ValueError(f"--init-seq must be > 0, got {args.init_seq}")
+    if args.T < 0.0:
+        raise ValueError(f"--T must be >= 0.0, got {args.T}")
+    if not (0.0 < args.top_p <= 1.0):
+        raise ValueError(f"--top-p must be in (0.0, 1.0], got {args.top_p}")
+    if args.top_k < 0:
+        raise ValueError(f"--top-k must be >= 0, got {args.top_k}")
+    if args.pp < 0.0:
+        raise ValueError(f"--pp must be >= 0.0, got {args.pp}")
 
 
 def run_julia_backend(args: argparse.Namespace) -> None:
@@ -258,8 +314,7 @@ def run_julia_backend(args: argparse.Namespace) -> None:
         proc.stdin.write(json.dumps(req) + "\n")
         proc.stdin.flush()
 
-        all_ids: list[int] = []
-        prev_text = ""
+        inc = _IncrementalBPEDecoder(tok)
         done_msg: dict[str, Any] = {}
         for line in proc.stdout:
             line_s = line.rstrip("\n")
@@ -268,27 +323,23 @@ def run_julia_backend(args: argparse.Namespace) -> None:
             msg = json.loads(line_s[len(PROTO_PREFIX) :])
             mtype = msg.get("type")
             if mtype == "step":
-                all_ids.extend(int(x) for x in msg.get("new_ids", []))
-                cur_text = tok.decode(all_ids, skip_special_tokens=False)
-                delta = cur_text[len(prev_text) :]
+                delta = inc.push([int(x) for x in msg.get("new_ids", [])])
                 if delta:
                     sys.stdout.write(delta)
                     sys.stdout.flush()
-                    prev_text = cur_text
             elif mtype == "done":
                 done_msg = msg
-                final_ids = [int(x) for x in msg.get("gen_ids", all_ids)]
-                final_text = tok.decode(final_ids, skip_special_tokens=False)
-                delta = final_text[len(prev_text) :]
-                if delta:
-                    sys.stdout.write(delta)
+                final_ids = [int(x) for x in msg.get("gen_ids", [])] or None
+                tail, full_text = inc.flush(final_ids)
+                if tail:
+                    sys.stdout.write(tail)
                     sys.stdout.flush()
-                    prev_text = final_text
                 print("", flush=True)
-                break
+                return full_text, done_msg
             elif mtype == "error":
                 raise RuntimeError(f"Julia worker error: {msg.get('error')}")
-        return prev_text, done_msg
+        rc = proc.poll()
+        raise RuntimeError(f"Julia worker exited unexpectedly mid-generation (returncode={rc})")
 
     try:
         if args.interactive:
@@ -345,14 +396,25 @@ def run_julia_backend(args: argparse.Namespace) -> None:
         try:
             proc.stdin.write(json.dumps({"cmd": "shutdown"}) + "\n")
             proc.stdin.flush()
+            proc.stdin.close()
         except Exception:
             pass
-        proc.wait(timeout=10)
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.terminate()
+            try:
+                proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
 
 
 def run_mlx_backend(args: argparse.Namespace) -> None:
     mlx_mod = _load_py_module(REPO_ROOT / "engine" / "metal_mlx" / "07_cuckoo_27b_metal_engine.py", "cuckoo27b_mlx")
     mtp_path = args.mtp if (args.mtp is not None and args.mtp.exists()) else None
+    if args.mtp is not None and mtp_path is None:
+        print(f"[CLI] Note: MTP sidecar not found at {args.mtp}; running without MTP.", flush=True)
     eng = mlx_mod.Cuckoo27BMetalEngine(args.sph, args.tokenizer, mtp_path)
 
     def _run_one(prompt_str: str, is_raw: bool) -> dict[str, Any]:
@@ -423,28 +485,44 @@ def run_mlx_backend(args: argparse.Namespace) -> None:
 
 
 def run_cuda_backend(args: argparse.Namespace) -> None:
+    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     cuda_dir = REPO_ROOT / "engine" / "cuda_triton"
     cuda_mod = _load_py_module(cuda_dir / "04_sph3_universal_cuda_engine.py", "cuckoo27b_cuda")
-    turbo_mod = _load_py_module(cuda_dir / "50_cuda_b1_cudagraph_and_wgu_turbo.py", "cuckoo27b_cuda_turbo")
+    turbo04e_mod = _load_py_module(cuda_dir / "04e_cuda_turbo_b12.py", "cuckoo27b_cuda_turbo04e")
     mtp_path = args.mtp if (args.mtp is not None and args.mtp.exists()) else None
+    if args.mtp is not None and mtp_path is None:
+        print(f"[CLI] Note: MTP sidecar not found at {args.mtp}; running without MTP.", flush=True)
     eng = cuda_mod.UniversalSph3CUDAEngine(
         args.sph,
         args.tokenizer,
         max_pos_cache=max(args.init_seq, args.max_new + 4096),
         mtp_path=mtp_path,
     )
-    turbo_mod.patch_cuda_engine_fused_weights(eng, move_embed_to_gpu=True)
+    # Apply 04e fused Triton kernels + zero-copy prefill views (safe for run_continuous_batch + MTP!)
+    turbo04e_mod.patch_cuda_engine_full_turbo(eng)
+    # Promote embed_q to GPU when >= 4 GiB VRAM headroom is available
+    if eng.device.type == "cuda" and eng.embed_q.get("on_cpu", False):
+        import torch  # type: ignore
 
-    def _run_one(user_text: str, task_id: str) -> dict[str, Any]:
+        free_b, _ = torch.cuda.mem_get_info(eng.device)
+        if free_b > 4 * (1024**3):
+            wk = "i8" if eng.embed_q.get("bits", 4) == 8 else "u4"
+            eng.embed_q[wk] = eng.embed_q[wk].to(eng.device)
+            eng.embed_q["gam"] = eng.embed_q["gam"].to(eng.device)
+            eng.embed_q["on_cpu"] = False
+
+    def _run_one(formatted_prompt: str, task_id: str) -> dict[str, Any]:
+        p_len = len(eng.tok.encode(formatted_prompt, add_special_tokens=False).ids)
+        need_total = max(args.init_seq, p_len + args.max_new + 256)
         with tempfile.TemporaryDirectory() as tmpdir:
             out_jsonl = Path(tmpdir) / "out.jsonl"
-            tasks = [{"task_id": task_id, "prompt": user_text, "system_prompt": args.system}]
+            tasks = [{"task_id": task_id, "formatted_prompt": formatted_prompt}]
             rows = eng.run_continuous_batch(
                 tasks,
                 out_jsonl=out_jsonl,
                 batch_size=1,
                 max_new_tokens=args.max_new,
-                max_total_len=max(args.init_seq, args.max_new + 4096),
+                max_total_len=need_total,
                 temperature=args.T,
                 presence_penalty=args.pp,
                 top_p=args.top_p,
@@ -458,9 +536,23 @@ def run_cuda_backend(args: argparse.Namespace) -> None:
             )
             return rows[0]
 
+    def _print_cuda_stats(res: dict[str, Any]) -> None:
+        g_toks = int(res.get("gen_tokens", 0))
+        elapsed = float(res.get("elapsed_s", 0.0))
+        ttft = float(res.get("ttft_s", 0.0))
+        dec_s = max(elapsed - ttft, 1e-6)
+        dec_tps = round(max(0, g_toks - 1) / dec_s, 2) if g_toks > 1 else 0.0
+        print(
+            f"[STATS] kv={res.get('kv_mode')} mtp={res.get('use_mtp')}(K={res.get('mtp_k')}) | "
+            f"prompt={res.get('prompt_tokens')} tok (ttft={ttft}s) | "
+            f"gen={g_toks} tok (~{dec_tps} tok/s)",
+            flush=True,
+        )
+
     if args.interactive:
+        history: list[tuple[str, str]] = []
         turn = 0
-        print("[CLI] Interactive CUDA chat started (single-turn prompt per message). Type /exit to quit.", flush=True)
+        print("[CLI] Interactive CUDA chat started. Type /exit to quit, /clear to reset history.", flush=True)
         while True:
             try:
                 user_in = input("\nYou> ").strip()
@@ -470,12 +562,37 @@ def run_cuda_backend(args: argparse.Namespace) -> None:
                 continue
             if user_in in ("/exit", "/quit"):
                 break
+            if user_in == "/clear":
+                history.clear()
+                print("[CLI] History cleared.", flush=True)
+                continue
             turn += 1
-            res = _run_one(user_in, f"turn_{turn}")
-            print("\nCuckoo v2>\n" + str(res.get("output_text", "")), flush=True)
+            fmt = format_qwen38_history(
+                history,
+                user_in,
+                system_prompt=args.system,
+                enable_thinking=(not args.no_thinking),
+                reasoning_effort=args.effort,
+            )
+            res = _run_one(fmt, f"turn_{turn}")
+            out_txt = str(res.get("output_text", ""))
+            print("\nCuckoo v2>\n" + out_txt, flush=True)
+            _print_cuda_stats(res)
+            history.append((user_in, _strip_think_for_history(out_txt)))
     else:
-        res = _run_one(args.prompt, "cli_prompt_0")
+        fmt = (
+            args.prompt
+            if args.raw_prompt
+            else format_qwen38_prompt(
+                args.prompt,
+                system_prompt=args.system,
+                enable_thinking=(not args.no_thinking),
+                reasoning_effort=args.effort,
+            )
+        )
+        res = _run_one(fmt, "cli_prompt_0")
         print(str(res.get("output_text", "")), flush=True)
+        _print_cuda_stats(res)
 
 
 def run_self_gates() -> None:
@@ -515,7 +632,18 @@ def run_self_gates() -> None:
         bad_raised = True
     assert bad_raised, "Negative control failed: non-SPH magic must raise ValueError"
 
-    print("[SELF-GATE PASS] run_cuckoo_v2.py verified (Qwen3.8 template, backend matrix, SPH3V30 framing).", flush=True)
+    # Gate 4: O(1) UTF-8-safe incremental BPE decoder (split multi-byte UTF-8 holdback)
+    class _ByteTok:
+        def decode(self, ids: list[int], skip_special_tokens: bool = False) -> str:
+            return bytes(ids).decode("utf-8", errors="replace")
+
+    utf8_str = "Olá São Paulo! Проверка 42."
+    inc = _IncrementalBPEDecoder(_ByteTok(), anchor_tokens=4)
+    chunks = [inc.push([b]) for b in utf8_str.encode("utf-8")]
+    tail, full = inc.flush()
+    assert "".join(chunks) + tail == utf8_str and full == utf8_str, f"Incremental UTF-8 decode mismatch: {full!r}"
+
+    print("[SELF-GATE PASS] run_cuckoo_v2.py verified (Qwen3.8 template, backend matrix, SPH3V30 framing, UTF-8 stream).", flush=True)
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
@@ -551,6 +679,8 @@ def main() -> None:
     if args.self_gate:
         run_self_gates()
         return
+
+    _validate_cli_args(args)
 
     if args.no_mtp:
         args.mtp = None

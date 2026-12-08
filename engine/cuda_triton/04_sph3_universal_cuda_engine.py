@@ -628,7 +628,7 @@ def dequant_u4_rot(
         buf = _SCRATCH_BUF.get(key)
         need = R * C
         if buf is None or buf.numel() < need:
-            buf = torch.empty((max(need, 32768 * 5120),), dtype=out_dtype, device=packed_u8.device)
+            buf = torch.empty((need,), dtype=out_dtype, device=packed_u8.device)
             _SCRATCH_BUF[key] = buf
         out = buf[:need].view(R, C)
         _u4_deq_s63_kernel[((N_bytes + 1023) // 1024,)](
@@ -649,7 +649,7 @@ def dequant_i8_rot(packed_i8: torch.Tensor, gam: torch.Tensor, sc_grp: int, out_
         key = (str(packed_i8.device), int(out_dtype == torch.bfloat16))
         buf = _SCRATCH_BUF.get(key)
         if buf is None or buf.numel() < N_elems:
-            buf = torch.empty((max(N_elems, 32768 * 5120),), dtype=out_dtype, device=packed_i8.device)
+            buf = torch.empty((N_elems,), dtype=out_dtype, device=packed_i8.device)
             _SCRATCH_BUF[key] = buf
         out = buf[:N_elems].view(R, C)
         _i8_deq_s255_kernel[((N_elems + 1023) // 1024,)](
@@ -1560,8 +1560,8 @@ class UniversalSph3CUDAEngine:
                                 if use_fa2:
                                     o_acc = None
                                     lse_acc = None
-                                    for s0 in range(0, g0, 16384):
-                                        s1 = min(g0, s0 + 16384)
+                                    for s0 in range(0, g0, 4096):
+                                        s1 = min(g0, s0 + 4096)
                                         kb = k_full[:, s0:s1, :].unsqueeze(0).repeat_interleave(self.ATTN_GQA_REP, dim=1)
                                         vb = v_full[:, s0:s1, :].unsqueeze(0).repeat_interleave(self.ATTN_GQA_REP, dim=1)
                                         ob, lseb = torch.ops.aten._scaled_dot_product_flash_attention(qh, kb, vb, 0.0, False, False, scale=self.ATTN_SCALE)[:2]
@@ -2559,7 +2559,8 @@ class UniversalSph3CUDAEngine:
                 prefix_ids = prefix_ids[:max_pref]
             pids = pids_prompt + prefix_ids
             if len(pids) + 64 >= max_total_len:
-                pids = pids[-(max_total_len - 256):]
+                keep_p = max(1, max_total_len - 256) if max_total_len > 256 else max(1, max_total_len - 64)
+                pids = pids[-keep_p:]
             ts = time.time()
 
             # Shared-prefix caching for multi-question document sets (e.g. AA-LCR 3.30x prefill speedup)

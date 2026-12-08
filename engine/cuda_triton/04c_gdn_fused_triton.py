@@ -330,6 +330,7 @@ def deltanet_rank1_chain_commit_fused(
     )
 
 
+if HAS_TRITON:
     @triton.jit
     def _gdn_chunk_recurrence_kernel(
         v_wy_ptr, k_wy_ptr, qk_ptr, q_exp_ptr, k_dec_ptr, exp_g_last_ptr,

@@ -235,6 +235,89 @@ def patch_cuda_engine_fused_weights(eng: Any, move_embed_to_gpu: bool = True) ->
     eng._proj_full_qkv = _proj_full_qkv
     eng._proj_gdn_qkvz_ab = _proj_gdn_qkvz_ab
     eng._fused_stats = stats
+
+    d_mod = eng.D_MODEL
+    if hasattr(eng, "prefill_single"):
+        _orig_prefill = eng.prefill_single
+
+        @torch.no_grad()
+        def _fused_prefill_single(*args, **kwargs):
+            restores = []
+            for lp in eng.layers:
+                if lp["is_full"]:
+                    if "w_qkv" in lp and "wq" not in lp:
+                        s = lp["w_qkv"]
+                        wk = "i8" if s["bits"] == 8 else "u4"
+                        g_row = d_mod // int(s.get("sc_g", 64))
+                        g2 = s["gam"].view(-1, g_row)
+                        lp["wq"] = {**s, wk: s[wk][:q_tot], "gam": g2[:q_tot].reshape(-1)}
+                        lp["wk"] = {**s, wk: s[wk][q_tot:q_tot + kv_dim], "gam": g2[q_tot:q_tot + kv_dim].reshape(-1)}
+                        lp["wv"] = {**s, wk: s[wk][q_tot + kv_dim:], "gam": g2[q_tot + kv_dim:].reshape(-1)}
+                        restores.append((lp, ("wq", "wk", "wv")))
+                    elif "w_kv" in lp and "wk" not in lp:
+                        s = lp["w_kv"]
+                        wk = "i8" if s["bits"] == 8 else "u4"
+                        g_row = d_mod // int(s.get("sc_g", 64))
+                        g2 = s["gam"].view(-1, g_row)
+                        lp["wk"] = {**s, wk: s[wk][:kv_dim], "gam": g2[:kv_dim].reshape(-1)}
+                        lp["wv"] = {**s, wk: s[wk][kv_dim:], "gam": g2[kv_dim:].reshape(-1)}
+                        restores.append((lp, ("wk", "wv")))
+                else:
+                    if "w_qkvz" in lp and "wqkv" not in lp:
+                        s = lp["w_qkvz"]
+                        wk = "i8" if s["bits"] == 8 else "u4"
+                        g_row = d_mod // int(s.get("sc_g", 64))
+                        g2 = s["gam"].view(-1, g_row)
+                        lp["wqkv"] = {**s, wk: s[wk][:dn_qkv], "gam": g2[:dn_qkv].reshape(-1)}
+                        lp["wz"] = {**s, wk: s[wk][dn_qkv:], "gam": g2[dn_qkv:].reshape(-1)}
+                        restores.append((lp, ("wqkv", "wz")))
+                    if "w_ab" in lp and "wa" not in lp:
+                        lp["wa"] = lp["w_ab"][:dn_vh]
+                        lp["wb"] = lp["w_ab"][dn_vh:]
+                        restores.append((lp, ("wa", "wb")))
+            try:
+                return _orig_prefill(*args, **kwargs)
+            finally:
+                for h_d, ks in restores:
+                    for k_d in ks:
+                        h_d.pop(k_d, None)
+
+        eng.prefill_single = _fused_prefill_single
+
+    if hasattr(eng, "mtp_prefill_single"):
+        _orig_mtp_prefill = eng.mtp_prefill_single
+
+        @torch.no_grad()
+        def _fused_mtp_prefill_single(*args, **kwargs):
+            mp_cur = getattr(eng, "mtp", None)
+            rest: list[str] = []
+            if mp_cur is not None:
+                if "w_qkv" in mp_cur and "wq" not in mp_cur:
+                    s = mp_cur["w_qkv"]
+                    wk = "i8" if s["bits"] == 8 else "u4"
+                    g_row = d_mod // int(s.get("sc_g", 64))
+                    g2 = s["gam"].view(-1, g_row)
+                    mp_cur["wq"] = {**s, wk: s[wk][:q_tot], "gam": g2[:q_tot].reshape(-1)}
+                    mp_cur["wk"] = {**s, wk: s[wk][q_tot:q_tot + kv_dim], "gam": g2[q_tot:q_tot + kv_dim].reshape(-1)}
+                    mp_cur["wv"] = {**s, wk: s[wk][q_tot + kv_dim:], "gam": g2[q_tot + kv_dim:].reshape(-1)}
+                    rest = ["wq", "wk", "wv"]
+                elif "w_kv" in mp_cur and "wk" not in mp_cur:
+                    s = mp_cur["w_kv"]
+                    wk = "i8" if s["bits"] == 8 else "u4"
+                    g_row = d_mod // int(s.get("sc_g", 64))
+                    g2 = s["gam"].view(-1, g_row)
+                    mp_cur["wk"] = {**s, wk: s[wk][:kv_dim], "gam": g2[:kv_dim].reshape(-1)}
+                    mp_cur["wv"] = {**s, wk: s[wk][kv_dim:], "gam": g2[kv_dim:].reshape(-1)}
+                    rest = ["wk", "wv"]
+            try:
+                return _orig_mtp_prefill(*args, **kwargs)
+            finally:
+                if mp_cur is not None:
+                    for k_d in rest:
+                        mp_cur.pop(k_d, None)
+
+        eng.mtp_prefill_single = _fused_mtp_prefill_single
+
     return stats
 
 
@@ -848,7 +931,7 @@ def main() -> None:
     ap.add_argument("--bench-cuda", action="store_true")
     ap.add_argument("--sph", type=Path, default=Path("./weights/Qwen38_27B_v35_148G_SGNE49.sph"))
     ap.add_argument("--mtp", type=Path, default=Path("./weights/MTP_Qwen38_27B_v35_S255_FP16.sph"))
-    ap.add_argument("--tok", type=Path, default=Path("./data"))
+    ap.add_argument("--tok", type=Path, default=Path("./weights/tokenizer.json"))
     ap.add_argument("--steps", type=int, default=128)
     args = ap.parse_args()
 

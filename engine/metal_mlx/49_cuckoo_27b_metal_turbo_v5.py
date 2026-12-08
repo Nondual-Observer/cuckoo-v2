@@ -47,11 +47,16 @@ from typing import Any
 import mlx.core as mx
 import numpy as np
 
+SCRIPT_DIR = Path(__file__).resolve().parent
 WORK_DIR = Path(".")
-AI1_DIR = Path("./data")
 DEFAULT_V35_MAIN = WORK_DIR / "weights/Qwen38_27B_v35_148G_SGNE49.sph"
 DEFAULT_V35_MTP = WORK_DIR / "weights/MTP_Qwen38_27B_v35_S255_FP16.sph"
-DEFAULT_TOK = Path("./data")
+DEFAULT_TOK = WORK_DIR / "weights/tokenizer.json"
+
+DEFAULT_S63_LUT16 = [
+    -1.00000, -0.76462, -0.60124, -0.46844, -0.35224, -0.24589, -0.14543, -0.04814,
+    +0.04814, +0.14543, +0.24589, +0.35224, +0.46844, +0.60124, +0.76462, +1.00000,
+]
 
 
 def _load_mod(path: Path, name: str):
@@ -949,19 +954,12 @@ def bind_turbo_v5_onto_opt(v4_mod, base_eng, opt, bank: SphMetalKernelBank) -> N
     base_eng.wdown = _turbo_wdown
 
 
-def build_turbo_v5_engine(sph_path: Path = DEFAULT_V35_MAIN, tok_path: Path = DEFAULT_TOK, mtp_path: Path | None = DEFAULT_V35_MTP):
-    """Loads `Cuckoo27BSGMMTwoConeV4` and patches it in-place (`0` extra GiB!) with `SphMetalKernelBank` + compiled GDN tree."""
-    v4_mod = _load_mod(AI1_DIR / "cuckoo_27b_sgmm_twocone_v4.py", "cuckoo_v4_mod")
-    base_eng = v4_mod.Cuckoo27BMetalEngine(sph_path, tok_path, mtp_path=mtp_path)
-    opt = v4_mod.Cuckoo27BSGMMTwoConeV4(base_eng)
-
+def patch_metal_engine_turbo_v5(base_eng: Any) -> SphMetalKernelBank:
+    """Swizzles all linear & W_down matrices on `Cuckoo27BMetalEngine` in-place (0 extra GiB) and binds `SphMetalKernelBank`."""
     t0 = time.perf_counter()
     bank = SphMetalKernelBank(base_eng.lut16_list, d_ffn=base_eng.D_FFN, d_model=base_eng.D_MODEL)
 
-    # Swizzle all linear & W_down matrices in-place (0 MB peak increase!)
     swizzle_qmm_spec_inplace(base_eng.lm_head_q, base_eng.D_MODEL)
-    if opt.draft_lm is not None:
-        swizzle_qmm_spec_inplace(opt.draft_lm, base_eng.D_MODEL)
     for lp in base_eng.layers:
         swizzle_qmm_spec_inplace(lp["w_qkv"] if lp["is_full"] else lp["w_qkvz"], base_eng.D_MODEL)
         swizzle_qmm_spec_inplace(lp["wo"] if lp["is_full"] else lp["wout"], base_eng.FULL_O_DIM)
@@ -977,19 +975,58 @@ def build_turbo_v5_engine(sph_path: Path = DEFAULT_V35_MAIN, tok_path: Path = DE
     gc.collect()
     mx.clear_cache()
 
-    bind_turbo_v5_onto_opt(v4_mod, base_eng, opt, bank)
+    @mx.compile
+    def _sum_cast_rot64(parts, h64):
+        yh = mx.sum(parts, axis=0).astype(mx.float16)
+        return mx.matmul(yh.reshape(-1, 64), h64).reshape(yh.shape)
+
+    def _turbo_qmm(xr, qspec):
+        return bank.run_qmm(xr, qspec)
+
+    def _turbo_wdown(c_act, wd_spec):
+        fmt = wd_spec.get("fmt", "u4")
+        orig = c_act.shape
+        M = int(c_act.size // bank.d_ffn)
+        if M <= 8:
+            ch = c_act.reshape(M, bank.d_ffn).astype(mx.float16)
+            gx = (bank.d_model // 64) * 32
+            kern = bank.k_wd_i8 if fmt == "i8" else bank.k_wd_u4
+            parts = kern(
+                inputs=[ch, wd_spec["w_swz32"], wd_spec["sc_swz32"]],
+                grid=(gx, 8, 1), threadgroup=(32, 4, 1),
+                output_shapes=[(2, M, bank.d_model)], output_dtypes=[mx.float32],
+            )[0]
+            yh = _sum_cast_rot64(parts, base_eng.h64_mx)
+            return yh.reshape(*orig[:-1], bank.d_model)
+        yh = bank.run_wdown_raw(c_act, wd_spec)
+        return base_eng._rot64_only(yh, base_eng.h64_mx)
+
+    base_eng.qmm = _turbo_qmm
+    base_eng.wdown = _turbo_wdown
     print(f"[SPH-TURBO-V5 READY in {time.perf_counter()-t0:.2f}s] active_mem={mx.get_active_memory()/(1024**3):.3f} GiB", flush=True)
-    return opt
+    return bank
 
 
-def run_self_test_layer() -> None:
+def build_turbo_v5_engine(sph_path: Path = DEFAULT_V35_MAIN, tok_path: Path = DEFAULT_TOK, mtp_path: Path | None = DEFAULT_V35_MTP):
+    """Loads `Cuckoo27BMetalEngine` from `07_cuckoo_27b_metal_engine.py` and patches it in-place with `SphMetalKernelBank`."""
+    eng_mod = _load_mod(SCRIPT_DIR / "07_cuckoo_27b_metal_engine.py", "cuckoo27b_metal_base")
+    mtp_use = mtp_path if (mtp_path is not None and mtp_path.exists()) else None
+    base_eng = eng_mod.Cuckoo27BMetalEngine(sph_path, tok_path, mtp_path=mtp_use)
+    patch_metal_engine_turbo_v5(base_eng)
+    return base_eng
+
+
+def run_self_test_layer(sph_path: Path = DEFAULT_V35_MAIN) -> None:
     """Safe < 300 MB RAM self-test verifying `u4`, `i8`, `mixed`, `prefill`, and `W_down` parity + GB/s!"""
-    with DEFAULT_V35_MAIN.open("rb") as f:
-        magic = f.read(8)
-        ver, hdr_len = struct.unpack("<II", f.read(8))
-        assert magic == b"SPH3V30\x00" and ver == 3
-        hdr = json.loads(f.read(hdr_len).decode("utf-8"))
-        lut16 = [float(x) for x in hdr["lut16"]]
+    if sph_path.exists():
+        with sph_path.open("rb") as f:
+            magic = f.read(8)
+            ver, hdr_len = struct.unpack("<II", f.read(8))
+            assert magic == b"SPH3V30\x00" and ver == 3
+            hdr = json.loads(f.read(hdr_len).decode("utf-8"))
+            lut16 = [float(x) for x in hdr["lut16"]]
+    else:
+        lut16 = list(DEFAULT_S63_LUT16)
 
     bank = SphMetalKernelBank(lut16, d_ffn=17408, d_model=5120)
     rng = np.random.default_rng(42)
@@ -1066,26 +1103,29 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--self-test-layer", action="store_true")
     ap.add_argument("--bench-27b", action="store_true")
-    ap.add_argument("--n-main", type=int, default=3, help="3 -> Tree-6 (sweet spot 161 GB/s), 5 -> Tree-8")
+    ap.add_argument("--sph", type=Path, default=DEFAULT_V35_MAIN)
+    ap.add_argument("--mtp", type=Path, default=DEFAULT_V35_MTP)
+    ap.add_argument("--tok", type=Path, default=DEFAULT_TOK)
+    ap.add_argument("--kv-mode", type=str, default="k4v4_s63", choices=["dense", "k4v4_s63", "k8v4_s63"])
     ap.add_argument("--max-tokens", type=int, default=256)
     args = ap.parse_args()
 
     if args.self_test_layer:
-        run_self_test_layer()
+        run_self_test_layer(args.sph)
         return
 
     if args.bench_27b:
-        opt = build_turbo_v5_engine()
-        # Warmup
-        _ = opt.generate_twocone("What is 2 + 2?", max_new_tokens=16, temperature=1.0, n_main=args.n_main, dc_fp32=True)
+        eng = build_turbo_v5_engine(args.sph, args.tok, args.mtp)
+        fn = eng.generate_speculative_k1 if eng.mtp is not None else eng.generate_single
+        _ = fn("What is 2 + 2?", max_new_tokens=16, temperature=1.0, kv_mode=args.kv_mode)
         for name, prompt in [
             ("math_aime", "Find all positive integers n such that n^2 + 19n + 88 is a perfect square. Give final answer in \\boxed{}."),
             ("code_py", "Write a fast Python function `longest_palindromic_subsequence(s: str) -> int` using O(n) space."),
         ]:
-            res = opt.generate_twocone(prompt, max_new_tokens=args.max_tokens, temperature=1.0, n_main=args.n_main, dc_fp32=True)
+            res = fn(prompt, max_new_tokens=args.max_tokens, temperature=1.0, kv_mode=args.kv_mode)
             print(
                 f"[V5-BENCH {name}] decode={res['decode_tok_s']:.2f} tok/s | "
-                f"tok/step={res['avg_toks_per_step']:.3f} | gen={res['gen_tokens']} | peak={res['peak_gib']:.3f} GiB",
+                f"tok/step={res.get('avg_toks_per_step', 1.0):.3f} | gen={res['gen_tokens']} | peak={res['peak_gib']:.3f} GiB",
                 flush=True,
             )
 

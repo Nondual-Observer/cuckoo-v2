@@ -389,6 +389,7 @@ def patch_cuda_engine_full_turbo(eng: Any) -> dict[str, int]:
     zero_unpack_wdown = eng_mod.zero_unpack_wdown
     dequant_qspec = eng_mod.dequant_qspec
     gdn_mod = getattr(eng_mod, "_GDN_MOD", None)
+    tkv_mod = getattr(eng_mod, "_TKV_MOD", None)
 
     stats = {"w_gu": 0, "w_qkv": 0, "w_kv": 0, "w_qkvz": 0, "w_ab": 0, "triton_ops": int(HAS_TRITON_TURBO and eng.device.type == "cuda")}
 
@@ -707,10 +708,14 @@ def patch_cuda_engine_full_turbo(eng: Any) -> dict[str, int]:
         if kv_layers is None:
             ar = torch.arange(max_L, device=eng.device).unsqueeze(0)
             attn_bias = torch.where(ar <= pos_idx.unsqueeze(1), 0.0, float("-inf")).view(Ba, 1, 1, max_L)
+            kv_step_meta = None
         else:
             slots_list = slots_py if slots_py is not None else slot_idx.tolist()
             ones_acc = [1] * Ba
+            kv_step_meta = kv_layers[0].make_step_meta(slots_list, 1)
+            staged_k_b, staged_v_b = [], []
         use_gdn_tri = (eng.device.type == "cuda" and gdn_mod is not None and gdn_mod.HAS_TRITON and eng.DN_HD == 128)
+        ones_i32 = torch.ones((Ba,), dtype=torch.int32, device=eng.device) if use_gdn_tri else None
         fi = di = 0
         for lp in eng.layers:
             if lp["is_full"]:
@@ -718,8 +723,9 @@ def patch_cuda_engine_full_turbo(eng: Any) -> dict[str, int]:
                 q, k, v, gate_sig = _op_full_qkv_rope(x_rot, lp, cos_p, sin_p, Ba, 1)
                 if kv_layers is not None:
                     q5 = q.view(Ba, 1, eng.N_KV_HEADS, eng.ATTN_GQA_REP, eng.ATTN_HD)
-                    att = kv_layers[fi].attend_with_staged(q5, k, v, slots_list, eng.ATTN_SCALE)
-                    kv_layers[fi].commit_tokens_batch(slots_list, k, v, ones_acc)
+                    att = kv_layers[fi].attend_with_staged(q5, k, v, slots_list, eng.ATTN_SCALE, step_meta=kv_step_meta)
+                    staged_k_b.append(k)
+                    staged_v_b.append(v)
                 else:
                     kv_k[fi][slot_idx, :, pos_idx, :] = k[:, 0]
                     kv_v[fi][slot_idx, :, pos_idx, :] = v[:, 0]
@@ -736,7 +742,6 @@ def patch_cuda_engine_full_turbo(eng: Any) -> dict[str, int]:
                 x, x_rot = _op_rms_fwht64(h, lp["in_ln"], need_x=True)
                 y_mix, (kr, dv, dec), xp = _op_gdn_step_chain(x, x_rot, lp, dn_S[di], dn_conv[di], slot_idx, Ba, 1, use_gdn_tri)
                 if use_gdn_tri:
-                    ones_i32 = torch.ones((Ba,), dtype=torch.int32, device=eng.device)
                     gdn_mod.deltanet_rank1_chain_commit_fused(dn_S[di], slot_idx, ones_i32, kr, dv, dec)
                 else:
                     S_cur = dn_S[di][slot_idx] * dec[:, 0, :, None, None] + kr[:, 0].unsqueeze(-1) * dv[:, 0].unsqueeze(-2)
@@ -746,6 +751,12 @@ def patch_cuda_engine_full_turbo(eng: Any) -> dict[str, int]:
 
             hm, xf_rot = _op_add_rms_fwht64(h, y_mix, lp["po_ln"])
             h = hm + _op_mlp_from_xrot(xf_rot, lp)
+        if kv_layers is not None:
+            if tkv_mod is not None:
+                tkv_mod.commit_kv_layers_batch(kv_layers, slots_list, staged_k_b, staged_v_b, ones_acc)
+            else:
+                for fi_c in range(len(kv_layers)):
+                    kv_layers[fi_c].commit_tokens_batch(slots_list, staged_k_b[fi_c], staged_v_b[fi_c], ones_acc)
         return eng.lm_head_forward(h[:, 0, :])
 
     @torch.no_grad()

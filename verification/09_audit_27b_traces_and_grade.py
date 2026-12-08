@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -24,10 +25,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-IFB_REPO = Path(
-    "./local_path"
-    "_DOTNet_Research/71_QWEN35_9B_FLAGSHIP_SGNE_CC_AND_SPH15/all_spheres_v1_a100/datasets_v2/ifbench/IFBench_repo"
-)
+IFB_REPO = Path(os.environ.get("IFBENCH_REPO", "./ifbench/IFBench_repo"))
 IFB_VENV_PY = IFB_REPO.parent / ".venv_ifbench/bin/python"
 _IFB_LIB: Any = False  # False=uninit, None=unavailable in-proc
 _IFB_REFS: dict[str, dict[str, Any]] | None = None

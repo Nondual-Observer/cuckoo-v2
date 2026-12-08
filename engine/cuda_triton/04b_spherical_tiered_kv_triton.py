@@ -1133,7 +1133,7 @@ class SphericalTieredKVLayer:
                     o_acc = (o_acc * w1.unsqueeze(-1) + ob.float() * w2.unsqueeze(-1)) / denom.unsqueeze(-1)
                     lse_acc = m + torch.log(denom)
 
-            fa_tile = max(tile_far, 16384)
+            fa_tile = max(int(tile_far), 4096)
             for f0 in range(0, far_n, fa_tile):
                 f1 = min(far_n, f0 + fa_tile)
                 if use_fc:
@@ -1382,19 +1382,39 @@ class SphericalTieredKVLayer:
                 v_rot = (torch.stack((self.lut16[(vu & 15).long()], self.lut16[(vu >> 4).long()]), dim=-1)
                          .reshape(N_KV, fl_eff, 4, 64) * vs.unsqueeze(-1)).reshape(N_KV, fl_eff, 256)
             else:
-                if self.is_k4:
-                    ku = self.k_code[sl, :, :fl, :]
-                    ks = self.k_sc[sl, :, :fl, :].float()
-                    k_rot = (torch.stack((self.lut16[(ku & 15).long()], self.lut16[(ku >> 4).long()]), dim=-1)
-                             .reshape(N_KV, fl, 4, 64) * ks.unsqueeze(-1)).reshape(N_KV, fl, 256)
-                else:
-                    ki = self.k_code[sl, :, :fl, :].float()
-                    ks = self.k_sc[sl, :, :fl, :].float() * (1.0 / 127.0)
-                    k_rot = (ki.reshape(N_KV, fl, 4, 64) * ks.unsqueeze(-1)).reshape(N_KV, fl, 256)
-                vu = self.v_code[sl, :, :fl, :]
-                vs = self.v_sc[sl, :, :fl, :].float()
-                v_rot = (torch.stack((self.lut16[(vu & 15).long()], self.lut16[(vu >> 4).long()]), dim=-1)
-                         .reshape(N_KV, fl, 4, 64) * vs.unsqueeze(-1)).reshape(N_KV, fl, 256)
+                # Tiled 4096-token online-LSE fallback (prevents OOM on CPU/non-Triton at 32K-128K!)
+                tile_fb = 4096
+                m_cur_b = torch.full((Q_LEN, N_KV, GQA), float("-inf"), dtype=torch.float32, device=self.device)
+                l_cur_b = torch.zeros((Q_LEN, N_KV, GQA), dtype=torch.float32, device=self.device)
+                ac_rot_b = torch.zeros((Q_LEN, N_KV, GQA, 256), dtype=torch.float32, device=self.device)
+                for f0 in range(0, fl, tile_fb):
+                    f1 = min(fl, f0 + tile_fb)
+                    ft = f1 - f0
+                    if self.is_k4:
+                        ku = self.k_code[sl, :, f0:f1, :]
+                        ks = self.k_sc[sl, :, f0:f1, :].float()
+                        k_rot = (torch.stack((self.lut16[(ku & 15).long()], self.lut16[(ku >> 4).long()]), dim=-1)
+                                 .reshape(N_KV, ft, 4, 64) * ks.unsqueeze(-1)).reshape(N_KV, ft, 256)
+                    else:
+                        ki = self.k_code[sl, :, f0:f1, :].float()
+                        ks = self.k_sc[sl, :, f0:f1, :].float() * (1.0 / 127.0)
+                        k_rot = (ki.reshape(N_KV, ft, 4, 64) * ks.unsqueeze(-1)).reshape(N_KV, ft, 256)
+                    vu = self.v_code[sl, :, f0:f1, :]
+                    vs = self.v_sc[sl, :, f0:f1, :].float()
+                    v_rot = (torch.stack((self.lut16[(vu & 15).long()], self.lut16[(vu >> 4).long()]), dim=-1)
+                             .reshape(N_KV, ft, 4, 64) * vs.unsqueeze(-1)).reshape(N_KV, ft, 256)
+                    sc_t = torch.einsum("qngd,ntd->qngt", q_rot[bi], k_rot) * sm_scale
+                    mb_t = sc_t.max(dim=-1).values
+                    m_new = torch.maximum(m_cur_b, mb_t)
+                    alpha = torch.where(m_cur_b > -1e30, torch.exp(m_cur_b - m_new), torch.zeros_like(m_new))
+                    pr_t = torch.exp(sc_t - m_new.unsqueeze(-1))
+                    l_cur_b = l_cur_b * alpha + pr_t.sum(dim=-1)
+                    ac_rot_b = ac_rot_b * alpha.unsqueeze(-1) + torch.einsum("qngt,ntd->qngd", pr_t, v_rot)
+                    m_cur_b = m_new
+                far_m[bi] = m_cur_b
+                far_l[bi] = l_cur_b
+                far_acc[bi] = fwht64_f32(ac_rot_b, self.rv_mat)
+                continue
 
             sc = torch.einsum("qngd,ntd->qngt", q_rot[bi], k_rot) * sm_scale
             mb = sc.max(dim=-1).values

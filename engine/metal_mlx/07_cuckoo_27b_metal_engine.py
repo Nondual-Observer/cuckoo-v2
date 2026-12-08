@@ -1724,12 +1724,21 @@ class Cuckoo27BMetalEngine:
         tok_cur = sample_token_np(np.array(logits0[0], dtype=np.float32), temperature, top_p, top_k, presence_penalty, seen, rng)
         gen_ids = [tok_cur]
         seen.add(tok_cur)
+        kv_gib = (
+            sum(int(k.nbytes) + int(v.nbytes) for k, v in zip(k_flat, v_flat))
+            + int(mtp_k_flat.nbytes) + int(mtp_v_flat.nbytes)
+        ) / (1024**3)
         if tok_cur in EOS_IDS or max_new_tokens <= 1:
+            pk_g = round(mx.get_peak_memory() / (1024**3), 3)
+            del k_flat, v_flat, dn_S, dn_c, mtp_k_flat, mtp_v_flat, cos_tbl, sin_tbl, h_all
+            gc.collect()
+            mx.clear_cache()
             return {
-                "mode": "mtp_k1_spec", "prompt_tokens": Tp, "gen_tokens": len(gen_ids),
+                "mode": "mtp_k1_spec", "kv_mode": "dense", "kv_gib": round(kv_gib, 3),
+                "prompt_tokens": Tp, "gen_tokens": len(gen_ids),
                 "ttft_s": round(time.perf_counter() - t0, 2), "decode_tok_s": 0.0,
                 "mtp_accept_rate": 0.0, "avg_toks_per_step": 1.0,
-                "peak_gib": round(mx.get_peak_memory() / (1024**3), 3),
+                "peak_gib": pk_g,
                 "output_text": self.tok.decode(gen_ids, skip_special_tokens=False), "gen_ids": gen_ids,
             }
 
@@ -1918,8 +1927,8 @@ class Cuckoo27BMetalEngine:
                 n_drafted += 1
                 p_ids, p_probs, p_map = sparse_dist_np(lg2_np[0], temperature, top_p, top_k, presence_penalty, seen)
                 p_d = p_map.get(draft_tok, 0.0)
-                q_d = q_map.get(draft_tok, 1e-12)
-                if float(rng.random()) < min(1.0, p_d / max(q_d, 1e-12)):
+                q_d = q_map.get(draft_tok, 0.0)
+                if q_d > 0.0 and float(rng.random()) < min(1.0, p_d / q_d):
                     n_accepted += 1
                     dn_S, dn_c = S2_l, c2_l
                     gen_ids.append(draft_tok); seen.add(draft_tok)
@@ -1958,13 +1967,18 @@ class Cuckoo27BMetalEngine:
 
         dec_s = time.perf_counter() - t_dec
         dec_toks = max(0, len(gen_ids) - 1)
+        pk_g = round(mx.get_peak_memory() / (1024**3), 3)
+        del k_flat, v_flat, dn_S, dn_c, mtp_k_flat, mtp_v_flat, cos_tbl, sin_tbl, h_all
+        gc.collect()
+        mx.clear_cache()
         return {
-            "mode": "mtp_k1_spec", "prompt_tokens": Tp, "gen_tokens": len(gen_ids),
+            "mode": "mtp_k1_spec", "kv_mode": "dense", "kv_gib": round(kv_gib, 3),
+            "prompt_tokens": Tp, "gen_tokens": len(gen_ids),
             "ttft_s": round(ttft, 2), "decode_tok_s": round(dec_toks / max(dec_s, 1e-6), 2),
             "mtp_accept_rate": round(n_accepted / max(n_drafted, 1), 4),
             "avg_toks_per_step": round(dec_toks / max(n_steps, 1), 3),
             "verify_steps": n_steps,
-            "peak_gib": round(mx.get_peak_memory() / (1024**3), 3),
+            "peak_gib": pk_g,
             "output_text": self.tok.decode(gen_ids, skip_special_tokens=False), "gen_ids": gen_ids,
         }
 
