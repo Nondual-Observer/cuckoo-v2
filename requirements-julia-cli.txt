@@ -1,0 +1,3 @@
+# Optional tokenizer bridge for the Python text CLI wrapper over Pure Julia + Metal (`run_cuckoo_v2.py --backend julia`).
+# Note: The Julia inference engine itself uses native Apple Metal (`Metal.jl`) directly and requires neither Python nor MLX.
+tokenizers>=0.20.0

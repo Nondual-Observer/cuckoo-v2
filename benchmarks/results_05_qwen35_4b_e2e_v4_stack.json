@@ -1,0 +1,93 @@
+{
+  "elapsed_s": 765.2,
+  "runs": [
+    {
+      "name": "3_v40_G2560_4b_E8_Lattice",
+      "quantizer": "e8_4b",
+      "elapsed_s": 95.7,
+      "mean_kld": 0.035396,
+      "math_code_kld": 0.028429,
+      "ppl_bf16": 3.7422,
+      "ppl_cand": 3.8327,
+      "delta_ppl": 0.0905,
+      "top1_match_pct": 92.91,
+      "max_logit_diff": 15.6986,
+      "think_close_dL_mean": -0.1312,
+      "think_close_dL_mae": 0.1884,
+      "per_domain_kld": {
+        "math_mod12": 0.023201,
+        "aime_lcm": 0.018217,
+        "code_fenwick": 0.043869,
+        "ru_logic": 0.055516,
+        "gpqa_physics": 0.021133,
+        "hadamard_theory": 0.050438
+      }
+    },
+    {
+      "name": "4_v40_FULL_4b_E8_KV_H256",
+      "quantizer": "e8_4b",
+      "elapsed_s": 98.7,
+      "mean_kld": 0.040557,
+      "math_code_kld": 0.032589,
+      "ppl_bf16": 3.7422,
+      "ppl_cand": 3.8538,
+      "delta_ppl": 0.1117,
+      "top1_match_pct": 93.08,
+      "max_logit_diff": 16.0542,
+      "think_close_dL_mean": 0.0327,
+      "think_close_dL_mae": 0.1085,
+      "per_domain_kld": {
+        "math_mod12": 0.024669,
+        "aime_lcm": 0.02046,
+        "code_fenwick": 0.052637,
+        "ru_logic": 0.068268,
+        "gpqa_physics": 0.023271,
+        "hadamard_theory": 0.054037
+      }
+    },
+    {
+      "name": "6_v40_G2560_3b_4D_SymVQ_2KB",
+      "quantizer": "4d_sym_256",
+      "elapsed_s": 368.9,
+      "mean_kld": 0.164987,
+      "math_code_kld": 0.139547,
+      "ppl_bf16": 3.7422,
+      "ppl_cand": 4.0758,
+      "delta_ppl": 0.3336,
+      "top1_match_pct": 86.23,
+      "max_logit_diff": 18.9416,
+      "think_close_dL_mean": 0.5763,
+      "think_close_dL_mae": 1.5022,
+      "per_domain_kld": {
+        "math_mod12": 0.141568,
+        "aime_lcm": 0.068757,
+        "code_fenwick": 0.208316,
+        "ru_logic": 0.271424,
+        "gpqa_physics": 0.082423,
+        "hadamard_theory": 0.217435
+      }
+    },
+    {
+      "name": "7_v40_G2560_3b_E8_Lattice",
+      "quantizer": "e8_3b",
+      "elapsed_s": 114.2,
+      "mean_kld": 0.177793,
+      "math_code_kld": 0.14994,
+      "ppl_bf16": 3.7422,
+      "ppl_cand": 3.9825,
+      "delta_ppl": 0.2404,
+      "top1_match_pct": 85.35,
+      "max_logit_diff": 20.9345,
+      "think_close_dL_mean": -1.7104,
+      "think_close_dL_mae": 1.7104,
+      "per_domain_kld": {
+        "math_mod12": 0.134411,
+        "aime_lcm": 0.089442,
+        "code_fenwick": 0.225968,
+        "ru_logic": 0.335902,
+        "gpqa_physics": 0.114882,
+        "hadamard_theory": 0.166153
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "file": "bonsai25_81k_ifbench_300.jsonl",
+  "grader": "AllenAI IFBench official evaluation_lib (IFBench_test.jsonl)",
+  "n": 300,
+  "n_instructions": 344,
+  "unclosed_think": 1,
+  "hit_limit_81k": 0,
+  "a_loop_pre_think": 1,
+  "a_loop_note": "IFB_200 = real Class-A repetition loop ('zest, zest, ...', 17199 tok, unclosed </think>); IFB_216 had internal repetition burst ('- granted (2)', 70427 tok) but closed </think> and hit EOS.",
+  "avg_gen_tokens": 8614.4,
+  "prompt_strict_ok": 236,
+  "prompt_strict_pct": 78.67,
+  "prompt_loose_ok": 247,
+  "prompt_loose_pct": 82.33,
+  "instruction_strict_ok": 279,
+  "instruction_strict_pct": 81.1,
+  "instruction_loose_ok": 291,
+  "instruction_loose_pct": 84.59,
+  "avg_4metric_pct": 81.67
+}

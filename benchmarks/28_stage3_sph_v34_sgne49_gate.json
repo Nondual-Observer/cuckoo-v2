@@ -1,0 +1,95 @@
+{
+  "sph_file": "Qwen38_27B_v34_ARITH160_SGNE49.sph",
+  "edit_json": "SGNE_V34_49U_DUAL.json",
+  "max_qk_gauge_err": 2.384185791015625e-07,
+  "weight_audit": {
+    "n_cols": 49,
+    "min_cos": 0.9999812,
+    "max_ang_err_deg": 0.3518,
+    "max_kappa_dev": 0.000206
+  },
+  "full_64layer_metrics": {
+    "cos_arith_l63": 0.991274,
+    "arith_mean_KL_vs_bf16": 0.02272,
+    "arith6_top1_flips": 1,
+    "loop8_dL_mean": 7.516,
+    "loop8_P_mean": 0.222,
+    "loop8_P_each": [
+      0.375,
+      0.05,
+      0.835,
+      0.514,
+      0.0,
+      0.0,
+      0.0,
+      0.001
+    ],
+    "latch8_dL_mean": 9.168,
+    "latch8_P_mean": 0.1529,
+    "latch8_P_each": [
+      0.013,
+      0.0,
+      0.918,
+      0.003,
+      0.0,
+      0.204,
+      0.0,
+      0.087
+    ],
+    "mid8_paired_dL_mean": 1.355,
+    "mid8_max_P": 0.0001,
+    "clean_ans5_flips": 0,
+    "list_brk3_flips": 0
+  },
+  "arith_probes": [
+    {
+      "id": "AR1_MOD4_2",
+      "BF16_Pg": 0.4215,
+      "V34_Pg": 0.3783,
+      "BF16_Ps": 0.5987,
+      "V34_Ps": 0.6582,
+      "KL": 0.01555
+    },
+    {
+      "id": "AR2_MOD4_3",
+      "BF16_Pg": 0.0347,
+      "V34_Pg": 0.0772,
+      "BF16_Ps": 0.9385,
+      "V34_Ps": 0.8825,
+      "KL": 0.01997
+    },
+    {
+      "id": "AR3_LIST_MOD4_2",
+      "BF16_Pg": 0.7312,
+      "V34_Pg": 0.5627,
+      "BF16_Ps": 0.2695,
+      "V34_Ps": 0.4386,
+      "KL": 0.0611
+    },
+    {
+      "id": "AR4_EVAL_N2",
+      "BF16_Pg": 0.3283,
+      "V34_Pg": 0.3568,
+      "BF16_Ps": 0.3283,
+      "V34_Ps": 0.3568,
+      "KL": 0.00228
+    },
+    {
+      "id": "AR5_EVAL_N3",
+      "BF16_Pg": 0.6793,
+      "V34_Pg": 0.6846,
+      "BF16_Ps": 0.4644,
+      "V34_Ps": 0.3593,
+      "KL": 0.03737
+    },
+    {
+      "id": "AR6_CARRY_37x8",
+      "BF16_Pg": 0.9992,
+      "V34_Pg": 0.9993,
+      "BF16_Ps": 0.9992,
+      "V34_Ps": 0.9993,
+      "KL": 5e-05
+    }
+  ],
+  "elapsed_s": 1029.0
+}

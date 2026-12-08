@@ -1,0 +1,22 @@
+{
+  "file": "v35_81k_gpqa_diamond_198.jsonl",
+  "grader": "09_audit_27b_traces_and_grade.py (exact A/B/C/D after </think>)",
+  "n": 198,
+  "passed": 173,
+  "score_pct": 87.37,
+  "graded_by_domain": {
+    "gpqa_biology": "12/19 (63.2%)",
+    "gpqa_chemistry": "79/93 (84.9%)",
+    "gpqa_physics": "82/86 (95.3%)"
+  },
+  "clean_done": 195,
+  "cut_total": 3,
+  "cut_pct": 1.52,
+  "healthy_limit_cuts": 2,
+  "real_loops": 1,
+  "loop_pct": 0.51,
+  "loop_audit_note": "GPQAD_011 = real Class-A RNA codon loop (81920 tok); GPQAD_170 = false-positive regex hit on 5x5 LaTeX pmatrix (1063 tok, clean EOS)",
+  "avg_gen_tokens": 13766.6,
+  "avg_clean_tokens_over_n": 12525.4,
+  "avg_clean_tokens_over_clean": 12718.1
+}

@@ -1,0 +1,87 @@
+{
+  "benchmark": "Multi-Needle Dispersed Constant Retrieval + Chronological Overwrite + Distractor Rejection + Exact Arithmetic",
+  "hardware": "Apple M1 Max (32 GiB Unified Memory)",
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "presence_penalty": 0.0,
+    "seed": 42
+  },
+  "corpus": "Non-repetitive real-document prose from AA-LCR v1.1 (no synthetic filler)",
+  "tasks": {
+    "local_const_64k_medium": {
+      "prompt_tokens": 65393,
+      "needles": 5,
+      "gold_answer": "815",
+      "runs": {
+        "cuckoo_v2_cat0_v2_2pole_rr64": {
+          "pass": true,
+          "needles_found": "5/5",
+          "predicted": "815",
+          "gen_tokens": 839,
+          "prefill_tok_s": 94.49,
+          "decode_tok_s": 26.31,
+          "mtp_accept_pct": 97.0,
+          "metal_alloc_gib": 16.85,
+          "total_wall_min": 12.1
+        },
+        "cuckoo_v2_dense_4bit_kv": {
+          "pass": true,
+          "needles_found": "5/5",
+          "predicted": "815",
+          "gen_tokens": 880,
+          "prefill_tok_s": 51.2,
+          "decode_tok_s": 16.5
+        },
+        "cuckoo_v2_cat0_v1_1pole_top16_deprecated": {
+          "pass": false,
+          "needles_found": "4/5",
+          "note": "Group-shared Top-16 missed 5th needle; superseded by CAT(0) v2"
+        },
+        "quest_minmax_rr64_ablation": {
+          "pass": false,
+          "needles_found": "0/5",
+          "note": "Coordinate bounding box inflated on Markdown tables and Base64 blocks"
+        },
+        "bonsai_25_mlx_2bit_fp16_kv": {
+          "pass": true,
+          "needles_found": "5/5",
+          "predicted": "815",
+          "gen_tokens": 730,
+          "prefill_s": 1237.62,
+          "prefill_tok_s": 52.84,
+          "prefill_inst_curve_tok_s": [60.0, 51.59, 45.15, 18.89],
+          "decode_s": 178.71,
+          "decode_tok_s": 4.08,
+          "peak_gib": 13.70,
+          "peak_swap_gb": 17.42,
+          "total_wall_min": 23.6
+        }
+      }
+    },
+    "local_const_224k_limit": {
+      "prompt_tokens": 229236,
+      "needles": 5,
+      "gold_answer": "2093",
+      "runs": {
+        "cuckoo_v2_cat0_v2_2pole_rr64": {
+          "pass": true,
+          "needles_found": "5/5",
+          "predicted": "2093",
+          "gen_tokens": 2644,
+          "prefill_tok_s": 93.38,
+          "decode_tok_s": 23.06,
+          "mtp_accept_pct": 91.9,
+          "metal_alloc_gib": 19.88,
+          "swap_gb": 3.6
+        },
+        "cuckoo_v2_cat0_v1_1pole_top16_deprecated": {
+          "pass": false,
+          "predicted": "insufficient data",
+          "note": "Superseded by CAT(0) v2 2-Pole 32-tok m_H + Fair Round-Robin Top-64"
+        }
+      }
+    }
+  }
+}

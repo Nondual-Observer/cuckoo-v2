@@ -1,0 +1,360 @@
+{
+  "modes": {
+    "K4_V4_NAIVE_AFF": [
+      {
+        "kl_mean": 3.5e-05,
+        "kl_max": 0.000121,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": true,
+        "free_gen": "7394821. The user wants only the 7-digit number"
+      },
+      {
+        "kl_mean": 0.000332,
+        "kl_max": 0.00122,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": null,
+        "free_gen": ""
+      },
+      {
+        "kl_mean": 0.010283,
+        "kl_max": 0.164028,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": null,
+        "free_gen": ""
+      }
+    ],
+    "K4_V4_H64_AFF": [
+      {
+        "kl_mean": 0.000168,
+        "kl_max": 0.000772,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": true,
+        "free_gen": "7394821. The user wants only the 7-digit number"
+      },
+      {
+        "kl_mean": 0.000145,
+        "kl_max": 0.000434,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": null,
+        "free_gen": ""
+      },
+      {
+        "kl_mean": 0.000133,
+        "kl_max": 0.001807,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": null,
+        "free_gen": ""
+      }
+    ],
+    "K4_V4_H64_S63_NOSINK": [
+      {
+        "kl_mean": 6.5e-05,
+        "kl_max": 0.000276,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": true,
+        "free_gen": "7394821. The user wants only the 7-digit number"
+      },
+      {
+        "kl_mean": 0.000276,
+        "kl_max": 0.001103,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": null,
+        "free_gen": ""
+      },
+      {
+        "kl_mean": 7.1e-05,
+        "kl_max": 0.000976,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": null,
+        "free_gen": ""
+      }
+    ],
+    "K4_V4_H64_S63": [
+      {
+        "kl_mean": 4e-05,
+        "kl_max": 0.000234,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": true,
+        "free_gen": "7394821. The user wants only the 7-digit number"
+      },
+      {
+        "kl_mean": 0.000247,
+        "kl_max": 0.001186,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": null,
+        "free_gen": ""
+      },
+      {
+        "kl_mean": 5.5e-05,
+        "kl_max": 0.000704,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": null,
+        "free_gen": ""
+      }
+    ],
+    "KR8N4_V4_H64_S63": [
+      {
+        "kl_mean": 4.5e-05,
+        "kl_max": 0.000267,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": true,
+        "free_gen": "7394821. The user wants only the 7-digit number"
+      },
+      {
+        "kl_mean": 0.000149,
+        "kl_max": 0.000511,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": null,
+        "free_gen": ""
+      },
+      {
+        "kl_mean": 2.1e-05,
+        "kl_max": 0.000182,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": null,
+        "free_gen": ""
+      }
+    ],
+    "K8_V4_H64_S63": [
+      {
+        "kl_mean": 1.7e-05,
+        "kl_max": 6.6e-05,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": true,
+        "free_gen": "7394821. The user wants only the 7-digit number"
+      },
+      {
+        "kl_mean": 3.3e-05,
+        "kl_max": 0.000127,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": null,
+        "free_gen": ""
+      },
+      {
+        "kl_mean": 1e-05,
+        "kl_max": 7.9e-05,
+        "top1_match": "16/16",
+        "top1_pct": 100.0,
+        "niah_pass": null,
+        "free_gen": ""
+      }
+    ]
+  },
+  "prompts": [
+    {
+      "id": "NIAH_4K_PASSKEY",
+      "Tp": 3606,
+      "ref_gen": "7394821. The user wants only the 7-digit number",
+      "results": {
+        "K4_V4_NAIVE_AFF": {
+          "kl_mean": 3.5e-05,
+          "kl_max": 0.000121,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": true,
+          "free_gen": "7394821. The user wants only the 7-digit number"
+        },
+        "K4_V4_H64_AFF": {
+          "kl_mean": 0.000168,
+          "kl_max": 0.000772,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": true,
+          "free_gen": "7394821. The user wants only the 7-digit number"
+        },
+        "K4_V4_H64_S63_NOSINK": {
+          "kl_mean": 6.5e-05,
+          "kl_max": 0.000276,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": true,
+          "free_gen": "7394821. The user wants only the 7-digit number"
+        },
+        "K4_V4_H64_S63": {
+          "kl_mean": 4e-05,
+          "kl_max": 0.000234,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": true,
+          "free_gen": "7394821. The user wants only the 7-digit number"
+        },
+        "KR8N4_V4_H64_S63": {
+          "kl_mean": 4.5e-05,
+          "kl_max": 0.000267,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": true,
+          "free_gen": "7394821. The user wants only the 7-digit number"
+        },
+        "K8_V4_H64_S63": {
+          "kl_mean": 1.7e-05,
+          "kl_max": 6.6e-05,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": true,
+          "free_gen": "7394821. The user wants only the 7-digit number"
+        }
+      }
+    },
+    {
+      "id": "DEEPMATH_3K_CLEAN",
+      "Tp": 2969,
+      "ref_gen": "But wait: Brownian x_n coordinate is 1D Brownian, hits ",
+      "results": {
+        "K4_V4_NAIVE_AFF": {
+          "kl_mean": 0.000332,
+          "kl_max": 0.00122,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": null,
+          "free_gen": ""
+        },
+        "K4_V4_H64_AFF": {
+          "kl_mean": 0.000145,
+          "kl_max": 0.000434,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": null,
+          "free_gen": ""
+        },
+        "K4_V4_H64_S63_NOSINK": {
+          "kl_mean": 0.000276,
+          "kl_max": 0.001103,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": null,
+          "free_gen": ""
+        },
+        "K4_V4_H64_S63": {
+          "kl_mean": 0.000247,
+          "kl_max": 0.001186,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": null,
+          "free_gen": ""
+        },
+        "KR8N4_V4_H64_S63": {
+          "kl_mean": 0.000149,
+          "kl_max": 0.000511,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": null,
+          "free_gen": ""
+        },
+        "K8_V4_H64_S63": {
+          "kl_mean": 3.3e-05,
+          "kl_max": 0.000127,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": null,
+          "free_gen": ""
+        }
+      }
+    },
+    {
+      "id": "ARC_3K_REASON",
+      "Tp": 3042,
+      "ref_gen": "Let me think differently. Maybe the 5s are \"mirrors\" and the",
+      "results": {
+        "K4_V4_NAIVE_AFF": {
+          "kl_mean": 0.010283,
+          "kl_max": 0.164028,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": null,
+          "free_gen": ""
+        },
+        "K4_V4_H64_AFF": {
+          "kl_mean": 0.000133,
+          "kl_max": 0.001807,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": null,
+          "free_gen": ""
+        },
+        "K4_V4_H64_S63_NOSINK": {
+          "kl_mean": 7.1e-05,
+          "kl_max": 0.000976,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": null,
+          "free_gen": ""
+        },
+        "K4_V4_H64_S63": {
+          "kl_mean": 5.5e-05,
+          "kl_max": 0.000704,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": null,
+          "free_gen": ""
+        },
+        "KR8N4_V4_H64_S63": {
+          "kl_mean": 2.1e-05,
+          "kl_max": 0.000182,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": null,
+          "free_gen": ""
+        },
+        "K8_V4_H64_S63": {
+          "kl_mean": 1e-05,
+          "kl_max": 7.9e-05,
+          "top1_match": "16/16",
+          "top1_pct": 100.0,
+          "niah_pass": null,
+          "free_gen": ""
+        }
+      }
+    }
+  ],
+  "summary": {
+    "K4_V4_NAIVE_AFF": {
+      "kl_mean": 0.00355,
+      "top1_pct": 100.0,
+      "niah_pass": true
+    },
+    "K4_V4_H64_AFF": {
+      "kl_mean": 0.000149,
+      "top1_pct": 100.0,
+      "niah_pass": true
+    },
+    "K4_V4_H64_S63_NOSINK": {
+      "kl_mean": 0.000137,
+      "top1_pct": 100.0,
+      "niah_pass": true
+    },
+    "K4_V4_H64_S63": {
+      "kl_mean": 0.000114,
+      "top1_pct": 100.0,
+      "niah_pass": true
+    },
+    "KR8N4_V4_H64_S63": {
+      "kl_mean": 7.2e-05,
+      "top1_pct": 100.0,
+      "niah_pass": true
+    },
+    "K8_V4_H64_S63": {
+      "kl_mean": 2e-05,
+      "top1_pct": 100.0,
+      "niah_pass": true
+    }
+  },
+  "elapsed_s": 410.0
+}

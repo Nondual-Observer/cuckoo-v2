@@ -1,0 +1,250 @@
+{
+  "cuckoo_v32_pure4b": {
+    "positions": 2301,
+    "kld_mean": 0.013391,
+    "kld_median": 0.000757,
+    "kld_p99": 0.172697,
+    "top1_pct": 96.65,
+    "ppl_cand": 4.1212,
+    "ppl_bf16": 4.0542,
+    "ppl_ratio": 1.01652,
+    "think_close_dL_mean": -0.0496,
+    "think_close_dL_mae": 0.0937,
+    "think_close_dL_list": [
+      0.0018,
+      0.0091,
+      0.1428,
+      0.0006,
+      -0.2136,
+      -0.0002,
+      -0.2876
+    ],
+    "per_domain": {
+      "math_mod12": {
+        "positions": 477,
+        "kl_mean": 0.006152,
+        "kl_median": 0.000727,
+        "top1_pct": 97.06,
+        "ppl_cand": 3.2015,
+        "ppl_bf16": 3.1363
+      },
+      "aime_lcm": {
+        "positions": 320,
+        "kl_mean": 0.007447,
+        "kl_median": 0.000398,
+        "top1_pct": 97.5,
+        "ppl_cand": 3.0031,
+        "ppl_bf16": 2.9387
+      },
+      "code_fenwick": {
+        "positions": 281,
+        "kl_mean": 0.017105,
+        "kl_median": 0.000869,
+        "top1_pct": 97.15,
+        "ppl_cand": 3.9334,
+        "ppl_bf16": 3.8347
+      },
+      "ru_logic": {
+        "positions": 228,
+        "kl_mean": 0.02464,
+        "kl_median": 0.003149,
+        "top1_pct": 95.18,
+        "ppl_cand": 10.7184,
+        "ppl_bf16": 11.714
+      },
+      "gpqa_physics": {
+        "positions": 384,
+        "kl_mean": 0.018109,
+        "kl_median": 0.000351,
+        "top1_pct": 96.88,
+        "ppl_cand": 2.9076,
+        "ppl_bf16": 2.7807
+      },
+      "hadamard_theory": {
+        "positions": 274,
+        "kl_mean": 0.017948,
+        "kl_median": 0.002366,
+        "top1_pct": 95.26,
+        "ppl_cand": 6.7547,
+        "ppl_bf16": 6.5183
+      },
+      "swe_agentic": {
+        "positions": 337,
+        "kl_mean": 0.009493,
+        "kl_median": 0.000809,
+        "top1_pct": 96.74,
+        "ppl_cand": 4.315,
+        "ppl_bf16": 4.2242
+      }
+    },
+    "model": "Qwen38_27B_v32_S63_FP16_TH0.sph",
+    "size_gib": 13.39,
+    "elapsed_s": 155.5
+  },
+  "cuckoo_v33_hp155": {
+    "positions": 2301,
+    "kld_mean": 0.011257,
+    "kld_median": 0.000543,
+    "kld_p99": 0.119696,
+    "top1_pct": 97.52,
+    "ppl_cand": 4.0817,
+    "ppl_bf16": 4.0542,
+    "ppl_ratio": 1.00678,
+    "think_close_dL_mean": 0.241,
+    "think_close_dL_mae": 0.2466,
+    "think_close_dL_list": [
+      0.0109,
+      0.0103,
+      1.207,
+      0.0007,
+      -0.0195,
+      0.0001,
+      0.4774
+    ],
+    "per_domain": {
+      "math_mod12": {
+        "positions": 477,
+        "kl_mean": 0.003977,
+        "kl_median": 0.000507,
+        "top1_pct": 98.11,
+        "ppl_cand": 3.1475,
+        "ppl_bf16": 3.1363
+      },
+      "aime_lcm": {
+        "positions": 320,
+        "kl_mean": 0.006462,
+        "kl_median": 0.000307,
+        "top1_pct": 98.12,
+        "ppl_cand": 2.9487,
+        "ppl_bf16": 2.9387
+      },
+      "code_fenwick": {
+        "positions": 281,
+        "kl_mean": 0.012371,
+        "kl_median": 0.000621,
+        "top1_pct": 97.51,
+        "ppl_cand": 3.9248,
+        "ppl_bf16": 3.8347
+      },
+      "ru_logic": {
+        "positions": 228,
+        "kl_mean": 0.032869,
+        "kl_median": 0.001973,
+        "top1_pct": 96.49,
+        "ppl_cand": 10.9758,
+        "ppl_bf16": 11.714
+      },
+      "gpqa_physics": {
+        "positions": 384,
+        "kl_mean": 0.012391,
+        "kl_median": 0.000249,
+        "top1_pct": 97.4,
+        "ppl_cand": 2.836,
+        "ppl_bf16": 2.7807
+      },
+      "hadamard_theory": {
+        "positions": 274,
+        "kl_mean": 0.011903,
+        "kl_median": 0.001234,
+        "top1_pct": 96.72,
+        "ppl_cand": 6.6423,
+        "ppl_bf16": 6.5183
+      },
+      "swe_agentic": {
+        "positions": 337,
+        "kl_mean": 0.008744,
+        "kl_median": 0.000669,
+        "top1_pct": 97.63,
+        "ppl_cand": 4.3301,
+        "ppl_bf16": 4.2242
+      }
+    },
+    "model": "Qwen38_27B_v33_HP155_SGNE28D32.sph",
+    "size_gib": 15.55,
+    "elapsed_s": 92.8
+  },
+  "bonsai_25_ternary_2bit": {
+    "positions": 2301,
+    "kld_mean": 0.568225,
+    "kld_median": 0.015243,
+    "kld_p99": 6.767562,
+    "top1_pct": 82.05,
+    "ppl_cand": 3.4243,
+    "ppl_bf16": 4.0542,
+    "ppl_ratio": 0.84463,
+    "think_close_dL_mean": 0.1296,
+    "think_close_dL_mae": 0.3117,
+    "think_close_dL_list": [
+      -0.0797,
+      -0.0357,
+      1.5357,
+      -0.0104,
+      0.0089,
+      -0.0034,
+      -0.508
+    ],
+    "per_domain": {
+      "math_mod12": {
+        "positions": 477,
+        "kl_mean": 0.429734,
+        "kl_median": 0.0125,
+        "top1_pct": 85.74,
+        "ppl_cand": 2.4801,
+        "ppl_bf16": 3.1363
+      },
+      "aime_lcm": {
+        "positions": 320,
+        "kl_mean": 0.582475,
+        "kl_median": 0.005545,
+        "top1_pct": 83.75,
+        "ppl_cand": 2.3969,
+        "ppl_bf16": 2.9387
+      },
+      "code_fenwick": {
+        "positions": 281,
+        "kl_mean": 0.413447,
+        "kl_median": 0.014733,
+        "top1_pct": 83.27,
+        "ppl_cand": 3.6279,
+        "ppl_bf16": 3.8347
+      },
+      "ru_logic": {
+        "positions": 228,
+        "kl_mean": 1.206312,
+        "kl_median": 0.139554,
+        "top1_pct": 67.98,
+        "ppl_cand": 9.531,
+        "ppl_bf16": 11.714
+      },
+      "gpqa_physics": {
+        "positions": 384,
+        "kl_mean": 0.433557,
+        "kl_median": 0.005108,
+        "top1_pct": 86.46,
+        "ppl_cand": 2.4252,
+        "ppl_bf16": 2.7807
+      },
+      "hadamard_theory": {
+        "positions": 274,
+        "kl_mean": 0.662926,
+        "kl_median": 0.051396,
+        "top1_pct": 78.1,
+        "ppl_cand": 5.3809,
+        "ppl_bf16": 6.5183
+      },
+      "swe_agentic": {
+        "positions": 337,
+        "kl_mean": 0.524524,
+        "kl_median": 0.018569,
+        "top1_pct": 81.9,
+        "ppl_cand": 3.7106,
+        "ppl_bf16": 4.2242
+      }
+    },
+    "model": "prism-ml/Ternary-Bonsai-2.5-27B-mlx-2bit",
+    "size_gib_text_mlx": 7.15,
+    "size_gib_total_mlx": 8.01,
+    "size_gb_gguf_ptq1_0": 5.93,
+    "elapsed_s": 64.4
+  }
+}

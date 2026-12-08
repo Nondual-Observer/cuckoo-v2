@@ -1,0 +1,1588 @@
+{
+  "file": "v35_livecodebench_v6_175_81k.jsonl",
+  "n": 175,
+  "passed": 152,
+  "pass_at_1_pct": 86.86,
+  "by_difficulty": {
+    "easy": "42/43 (97.7%)",
+    "hard": "59/80 (73.8%)",
+    "medium": "51/52 (98.1%)"
+  },
+  "details": [
+    {
+      "task_id": "LCBV6_009_abc388_a",
+      "question_id": "abc388_a",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_003_abc387_a",
+      "question_id": "abc387_a",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 44,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_014_abc389_a",
+      "question_id": "abc389_a",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_001_abc387_b",
+      "question_id": "abc387_b",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_006_abc388_b",
+      "question_id": "abc388_b",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_013_abc389_b",
+      "question_id": "abc389_b",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_008_abc388_c",
+      "question_id": "abc388_c",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_011_abc388_e",
+      "question_id": "abc388_e",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_004_abc387_c",
+      "question_id": "abc387_c",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_020_abc390_a",
+      "question_id": "abc390_a",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 44,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_021_abc390_b",
+      "question_id": "abc390_b",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_012_abc389_d",
+      "question_id": "abc389_d",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_024_abc390_c",
+      "question_id": "abc390_c",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_005_abc388_d",
+      "question_id": "abc388_d",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_002_abc387_f",
+      "question_id": "abc387_f",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_027_abc391_a",
+      "question_id": "abc391_a",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_023_abc390_f",
+      "question_id": "abc390_f",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_019_abc390_g",
+      "question_id": "abc390_g",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_030_abc391_b",
+      "question_id": "abc391_b",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_031_abc392_a",
+      "question_id": "abc392_a",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_018_abc390_e",
+      "question_id": "abc390_e",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_033_abc392_b",
+      "question_id": "abc392_b",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_029_abc391_g",
+      "question_id": "abc391_g",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_017_abc389_e",
+      "question_id": "abc389_e",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_036_abc392_c",
+      "question_id": "abc392_c",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_034_abc392_d",
+      "question_id": "abc392_d",
+      "difficulty": "medium",
+      "passed": false,
+      "err": "wa_tc2",
+      "n_passed": 2,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_037_abc393_a",
+      "question_id": "abc393_a",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_035_abc392_f",
+      "question_id": "abc392_f",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "re_tc16:gn/T/tmp8lsi0y_q/sol.py\", line 28, in main\n    ans[pos] = i\n    ~~~^^^^^\nIndexError: list assignment index out of range\n",
+      "n_passed": 16,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_026_abc391_f",
+      "question_id": "abc391_f",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_041_abc393_b",
+      "question_id": "abc393_b",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_038_abc393_f",
+      "question_id": "abc393_f",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_043_abc394_b",
+      "question_id": "abc394_b",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_040_abc393_d",
+      "question_id": "abc393_d",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_045_abc394_a",
+      "question_id": "abc394_a",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_010_abc388_f",
+      "question_id": "abc388_f",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_028_abc391_e",
+      "question_id": "abc391_e",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_042_abc394_c",
+      "question_id": "abc394_c",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_007_abc388_g",
+      "question_id": "abc388_g",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_047_abc394_d",
+      "question_id": "abc394_d",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_049_abc395_c",
+      "question_id": "abc395_c",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_052_abc395_a",
+      "question_id": "abc395_a",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_051_abc395_b",
+      "question_id": "abc395_b",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 44,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_025_abc391_d",
+      "question_id": "abc391_d",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_016_abc389_f",
+      "question_id": "abc389_f",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_053_abc395_e",
+      "question_id": "abc395_e",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 44,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_055_abc396_c",
+      "question_id": "abc396_c",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_050_abc395_f",
+      "question_id": "abc395_f",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 44,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_015_abc389_g",
+      "question_id": "abc389_g",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_057_abc396_b",
+      "question_id": "abc396_b",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_060_abc396_a",
+      "question_id": "abc396_a",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 45,
+      "n_total": 45
+    },
+    {
+      "task_id": "LCBV6_059_abc396_d",
+      "question_id": "abc396_d",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_063_abc397_c",
+      "question_id": "abc397_c",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_044_abc394_f",
+      "question_id": "abc394_f",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_058_abc396_e",
+      "question_id": "abc396_e",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "wa_tc4",
+      "n_passed": 4,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_066_abc397_a",
+      "question_id": "abc397_a",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_067_abc397_b",
+      "question_id": "abc397_b",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_056_abc396_f",
+      "question_id": "abc396_f",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_061_abc397_d",
+      "question_id": "abc397_d",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "wa_tc41",
+      "n_passed": 41,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_069_abc398_b",
+      "question_id": "abc398_b",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 44,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_071_abc398_a",
+      "question_id": "abc398_a",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_072_abc398_c",
+      "question_id": "abc398_c",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_048_abc394_e",
+      "question_id": "abc394_e",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_070_abc398_d",
+      "question_id": "abc398_d",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_068_abc398_f",
+      "question_id": "abc398_f",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_076_abc399_a",
+      "question_id": "abc399_a",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 44,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_077_abc399_c",
+      "question_id": "abc399_c",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_039_abc393_e",
+      "question_id": "abc393_e",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_079_abc399_b",
+      "question_id": "abc399_b",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 44,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_080_abc400_c",
+      "question_id": "abc400_c",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_054_abc396_g",
+      "question_id": "abc396_g",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "re_tc0:s32q8n_m8wh0000gn/T/tmp5ua1bn3q/sol.py\", line 14, in fwht\n    y = a[k]\n        ~^^^\nIndexError: list index out of range\n",
+      "n_passed": 0,
+      "n_total": 36
+    },
+    {
+      "task_id": "LCBV6_082_abc400_a",
+      "question_id": "abc400_a",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_046_abc394_g",
+      "question_id": "abc394_g",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 41,
+      "n_total": 41
+    },
+    {
+      "task_id": "LCBV6_083_abc400_b",
+      "question_id": "abc400_b",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 44,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_078_abc399_f",
+      "question_id": "abc399_f",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_084_abc400_e",
+      "question_id": "abc400_e",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 5,
+      "n_total": 5
+    },
+    {
+      "task_id": "LCBV6_022_abc390_d",
+      "question_id": "abc390_d",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_065_abc397_e",
+      "question_id": "abc397_e",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_062_abc397_f",
+      "question_id": "abc397_f",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "wa_tc1",
+      "n_passed": 1,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_075_abc399_d",
+      "question_id": "abc399_d",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 2,
+      "n_total": 2
+    },
+    {
+      "task_id": "LCBV6_090_arc191_c",
+      "question_id": "arc191_c",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "wa_tc0",
+      "n_passed": 0,
+      "n_total": 2
+    },
+    {
+      "task_id": "LCBV6_064_abc397_g",
+      "question_id": "abc397_g",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_074_abc399_e",
+      "question_id": "abc399_e",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "wa_tc32",
+      "n_passed": 32,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_032_abc392_g",
+      "question_id": "abc392_g",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "re_tc0:T/tmpn41oj_z4/sol.py\", line 13\n    peb = 0.to_bytes(plen_e, 'little')\n           ^\nSyntaxError: invalid decimal literal\n",
+      "n_passed": 0,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_093_arc192_b",
+      "question_id": "arc192_b",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "wa_tc20",
+      "n_passed": 20,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_088_arc190_d",
+      "question_id": "arc190_d",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_081_abc400_d",
+      "question_id": "abc400_d",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 44,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_091_arc191_a",
+      "question_id": "arc191_a",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_095_arc192_a",
+      "question_id": "arc192_a",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_092_arc192_e",
+      "question_id": "arc192_e",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_073_abc398_g",
+      "question_id": "abc398_g",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "re_tc0:                                                        ^\nSyntaxError: unterminated string literal (detected at line 3)\n",
+      "n_passed": 0,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_094_arc192_d",
+      "question_id": "arc192_d",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_087_arc190_a",
+      "question_id": "arc190_a",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "wa_tc0",
+      "n_passed": 0,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_102_arc194_a",
+      "question_id": "arc194_a",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_085_abc400_g",
+      "question_id": "abc400_g",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "wa_tc0",
+      "n_passed": 0,
+      "n_total": 6
+    },
+    {
+      "task_id": "LCBV6_100_arc194_b",
+      "question_id": "arc194_b",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_086_arc190_c",
+      "question_id": "arc190_c",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "re_tc0:                                                        ^\nSyntaxError: unterminated string literal (detected at line 1)\n",
+      "n_passed": 0,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_108_arc195_a",
+      "question_id": "arc195_a",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_089_arc191_d",
+      "question_id": "arc191_d",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "re_tc0:                                                        ^\nSyntaxError: unterminated string literal (detected at line 1)\n",
+      "n_passed": 0,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_099_arc194_c",
+      "question_id": "arc194_c",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_097_arc193_a",
+      "question_id": "arc193_a",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_104_arc195_e",
+      "question_id": "arc195_e",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_113_3708",
+      "question_id": "3708",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 34,
+      "n_total": 34
+    },
+    {
+      "task_id": "LCBV6_096_arc193_b",
+      "question_id": "arc193_b",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "wa_tc1",
+      "n_passed": 1,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_114_3677",
+      "question_id": "3677",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_103_arc194_d",
+      "question_id": "arc194_d",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_117_3731",
+      "question_id": "3731",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 33,
+      "n_total": 33
+    },
+    {
+      "task_id": "LCBV6_115_3720",
+      "question_id": "3720",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 44,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_118_3714",
+      "question_id": "3714",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_106_arc195_c",
+      "question_id": "arc195_c",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "wa_tc0",
+      "n_passed": 0,
+      "n_total": 5
+    },
+    {
+      "task_id": "LCBV6_121_3704",
+      "question_id": "3704",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 34,
+      "n_total": 34
+    },
+    {
+      "task_id": "LCBV6_119_3737",
+      "question_id": "3737",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_120_3725",
+      "question_id": "3725",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_111_arc196_a",
+      "question_id": "arc196_a",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_122_3721",
+      "question_id": "3721",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_123_3751",
+      "question_id": "3751",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_124_3753",
+      "question_id": "3753",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 33,
+      "n_total": 33
+    },
+    {
+      "task_id": "LCBV6_128_3760",
+      "question_id": "3760",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_127_3748",
+      "question_id": "3748",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_098_arc193_d",
+      "question_id": "arc193_d",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "re_tc0:                                                        ^\nSyntaxError: unterminated string literal (detected at line 1)\n",
+      "n_passed": 0,
+      "n_total": 2
+    },
+    {
+      "task_id": "LCBV6_126_3697",
+      "question_id": "3697",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_131_3709",
+      "question_id": "3709",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 33,
+      "n_total": 33
+    },
+    {
+      "task_id": "LCBV6_129_3696",
+      "question_id": "3696",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_101_arc194_e",
+      "question_id": "arc194_e",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_135_3768",
+      "question_id": "3768",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 33,
+      "n_total": 33
+    },
+    {
+      "task_id": "LCBV6_136_3764",
+      "question_id": "3764",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_125_3754",
+      "question_id": "3754",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_138_3705",
+      "question_id": "3705",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 34,
+      "n_total": 34
+    },
+    {
+      "task_id": "LCBV6_105_arc195_b",
+      "question_id": "arc195_b",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_109_arc196_b",
+      "question_id": "arc196_b",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 2,
+      "n_total": 2
+    },
+    {
+      "task_id": "LCBV6_139_3786",
+      "question_id": "3786",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_142_3759",
+      "question_id": "3759",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_143_3791",
+      "question_id": "3791",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_116_3674",
+      "question_id": "3674",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_145_3788",
+      "question_id": "3788",
+      "difficulty": "easy",
+      "passed": false,
+      "err": "wrong_answer",
+      "n_passed": 6,
+      "n_total": 34
+    },
+    {
+      "task_id": "LCBV6_146_3750",
+      "question_id": "3750",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_140_3722",
+      "question_id": "3722",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_137_3781",
+      "question_id": "3781",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_149_3817",
+      "question_id": "3817",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 33,
+      "n_total": 33
+    },
+    {
+      "task_id": "LCBV6_134_3733",
+      "question_id": "3733",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 44,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_150_3809",
+      "question_id": "3809",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_133_3771",
+      "question_id": "3771",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_132_3779",
+      "question_id": "3779",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_107_arc195_d",
+      "question_id": "arc195_d",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "re_tc0:                                                        ^\nSyntaxError: unterminated string literal (detected at line 1)\n",
+      "n_passed": 0,
+      "n_total": 2
+    },
+    {
+      "task_id": "LCBV6_154_3793",
+      "question_id": "3793",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 44,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_141_3770",
+      "question_id": "3770",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_153_3832",
+      "question_id": "3832",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 33,
+      "n_total": 33
+    },
+    {
+      "task_id": "LCBV6_158_3747",
+      "question_id": "3747",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 33,
+      "n_total": 33
+    },
+    {
+      "task_id": "LCBV6_110_arc196_c",
+      "question_id": "arc196_c",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "re_tc0:) such that final graph strongly connected.\n                                     ^\nSyntaxError: invalid decimal literal\n",
+      "n_passed": 0,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_144_3789",
+      "question_id": "3789",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_161_3736",
+      "question_id": "3736",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 34,
+      "n_total": 34
+    },
+    {
+      "task_id": "LCBV6_160_3739",
+      "question_id": "3739",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_156_3773",
+      "question_id": "3773",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 33,
+      "n_total": 33
+    },
+    {
+      "task_id": "LCBV6_164_3723",
+      "question_id": "3723",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 33,
+      "n_total": 33
+    },
+    {
+      "task_id": "LCBV6_147_3795",
+      "question_id": "3795",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 44,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_112_arc196_d",
+      "question_id": "arc196_d",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "re_tc0:0000gn/T/tmp_mfw4fy_/sol.py\", line 1, in <module>\n    suf=[INF]*(M+1)\n         ^^^\nNameError: name 'INF' is not defined\n",
+      "n_passed": 0,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_167_3778",
+      "question_id": "3778",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 33,
+      "n_total": 33
+    },
+    {
+      "task_id": "LCBV6_168_3785",
+      "question_id": "3785",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_151_3794",
+      "question_id": "3794",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_159_3687",
+      "question_id": "3687",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_171_3799",
+      "question_id": "3799",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 35,
+      "n_total": 35
+    },
+    {
+      "task_id": "LCBV6_165_3763",
+      "question_id": "3763",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_152_3744",
+      "question_id": "3744",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_173_3811",
+      "question_id": "3811",
+      "difficulty": "easy",
+      "passed": true,
+      "err": "",
+      "n_passed": 33,
+      "n_total": 33
+    },
+    {
+      "task_id": "LCBV6_155_3717",
+      "question_id": "3717",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_170_3783",
+      "question_id": "3783",
+      "difficulty": "hard",
+      "passed": false,
+      "err": "wrong_answer",
+      "n_passed": 0,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_166_3692",
+      "question_id": "3692",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 44,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_148_3801",
+      "question_id": "3801",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_169_3776",
+      "question_id": "3776",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_172_3784",
+      "question_id": "3784",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_162_3743",
+      "question_id": "3743",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_130_3762",
+      "question_id": "3762",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_175_3765",
+      "question_id": "3765",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 42,
+      "n_total": 42
+    },
+    {
+      "task_id": "LCBV6_174_3805",
+      "question_id": "3805",
+      "difficulty": "medium",
+      "passed": true,
+      "err": "",
+      "n_passed": 44,
+      "n_total": 44
+    },
+    {
+      "task_id": "LCBV6_163_3701",
+      "question_id": "3701",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    },
+    {
+      "task_id": "LCBV6_157_3777",
+      "question_id": "3777",
+      "difficulty": "hard",
+      "passed": true,
+      "err": "",
+      "n_passed": 43,
+      "n_total": 43
+    }
+  ]
+}

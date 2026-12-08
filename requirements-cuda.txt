@@ -1,0 +1,6 @@
+# NVIDIA GPU Python + CUDA / Triton inference stack (Linux, SM80+ A100/L4/H100/4090/5090, >= 24 GB VRAM)
+# Install PyTorch matching your CUDA runtime first if needed: https://pytorch.org/get-started/locally/
+torch>=2.4.0
+triton>=3.0.0
+numpy>=1.26.0
+tokenizers>=0.20.0

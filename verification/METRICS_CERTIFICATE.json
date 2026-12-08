@@ -1,0 +1,257 @@
+{
+  "certificate_version": "CUCKOO_V2_RELEASE_CERT_2.0",
+  "generated_at": "2026-12-07 MSK",
+  "release_date_target": "2026-12-09",
+  "public_name": "Cuckoo v2",
+  "base_model": "Qwen3.8-27B (64 layers: 48 GatedDeltaNet + 16 FullAttn, 262,144 context)",
+  "license": "Cuckoo Non-Commercial Research License v1.0 (No patent license is granted for commercial use.)",
+  "patent_applications_ru": [
+    {
+      "number": "2026137954",
+      "filed": "2026-12-04"
+    },
+    {
+      "number": "2026137952",
+      "filed": "2026-12-04"
+    },
+    {
+      "number": "2026138012",
+      "filed": "2026-12-06"
+    },
+    {
+      "number": "2026138010",
+      "filed": "2026-12-06"
+    },
+    {
+      "number": "2026138007",
+      "filed": "2026-12-06"
+    }
+  ],
+  "weights": {
+    "Qwen38_27B_v35_148G_SGNE49.sph": {
+      "bytes": 15884354496,
+      "gib": 14.793,
+      "sha256": "cdb73b472a0a1426724af86cd3a4818d2842371facc73be33390f43cc349868d"
+    },
+    "MTP_Qwen38_27B_v35_S255_FP16.sph": {
+      "bytes": 438052288,
+      "mib": 417.76,
+      "sha256": "17756f24672f9ae191a99c55271c9aff676c16a30d1edb97c2a5c3e5028cd7cc"
+    }
+  },
+  "stilldeadcode_43897_pos": {
+    "cuckoo_v2_dense_kv": {
+      "top1_pct": 97.22,
+      "kld_mean": 0.0065
+    },
+    "cuckoo_v2_k4v4_rope192_s63": {
+      "top1_pct": 97.177,
+      "kld_mean": 0.006653,
+      "ppl_ratio": 1.003445
+    },
+    "bonsai_25_2bit_qat": "n/a (post-trained QAT distribution)"
+  },
+  "full_horizon_benchmarks_773_tasks": {
+    "LiveCodeBench_v6_81k": {
+      "n": 175,
+      "passed": 152,
+      "score_pct": 86.86,
+      "loops": 0,
+      "limit_cuts": 9
+    },
+    "GPQA_Diamond_81k": {
+      "n": 198,
+      "passed": 173,
+      "score_pct": 87.37,
+      "loops": 1,
+      "limit_cuts": 2,
+      "avg_gen_tokens": 13766.6
+    },
+    "IFBench_81k": {
+      "n": 300,
+      "prompt_strict_ok": 243,
+      "prompt_strict_pct": 81.0,
+      "avg_4metric_pct": 84.41,
+      "loops": 1,
+      "limit_cuts": 2,
+      "avg_gen_tokens": 7507.3
+    },
+    "AA_LCR_v1_1_128k": {
+      "n": 100,
+      "passed": 80,
+      "score_pct": 80.0,
+      "loops": 0,
+      "limit_cuts": 0,
+      "avg_gen_tokens": 2796.7
+    },
+    "total_real_loops_773": {
+      "count": 2,
+      "pct": 0.26
+    }
+  },
+  "paired_accuracy_and_length_600_tasks": {
+    "AA_LCR_100": {
+      "n": 100,
+      "input_k": 107,
+      "bf16_pct": 78.0,
+      "bonsai_pct": 83.0,
+      "cuckoo_pct": 80.0,
+      "bonsai_k": 3.45,
+      "cuckoo_k": 2.8,
+      "delta_pct": -19.0
+    },
+    "IFBench_300": {
+      "n": 300,
+      "input_k": 0.1,
+      "bf16_pct": 80.73,
+      "bonsai_pct": 78.67,
+      "cuckoo_pct": 81.0,
+      "bonsai_k": 8.61,
+      "cuckoo_k": 7.51,
+      "delta_pct": -12.9
+    },
+    "GPQA_111": {
+      "n": 111,
+      "input_k": 0.3,
+      "bf16_pct": 90.09,
+      "bonsai_pct": 85.59,
+      "cuckoo_pct": 88.29,
+      "bonsai_k": 20.31,
+      "cuckoo_k": 14.2,
+      "delta_pct": -30.1
+    },
+    "LCBv6_89": {
+      "n": 89,
+      "input_k": 0.7,
+      "bf16_pct": 87.6,
+      "bonsai_pct": 88.76,
+      "cuckoo_pct": 86.52,
+      "bonsai_k": 23.31,
+      "cuckoo_k": 16.14,
+      "delta_pct": -30.8
+    },
+    "median_4_suites": {
+      "bf16_pct": 84.16,
+      "bonsai_pct": 84.29,
+      "cuckoo_pct": 83.76
+    },
+    "weighted_600_tasks": {
+      "bf16_pct": 83.03,
+      "bonsai_pct": 82.17,
+      "cuckoo_pct": 83.0,
+      "bonsai_rel_to_bf16_pct": -1.03,
+      "cuckoo_rel_to_bf16_pct": -0.03
+    },
+    "weighted_length_600_tasks": {
+      "bonsai_k": 12.1,
+      "cuckoo_k": 9.24,
+      "delta_pct": -23.6
+    },
+    "paired_cutoffs_and_clean_length_600": {
+      "n_paired_total": 600,
+      "n_completed_each_model": 592,
+      "bonsai_unclosed_or_cutoff": 8,
+      "cuckoo_unclosed_or_cutoff": 8,
+      "incomplete_pct": 1.33,
+      "bonsai_limit_cutoffs_81k": 7,
+      "cuckoo_limit_cutoffs_81k": 7,
+      "bonsai_unclosed_think_loops_below_limit": 1,
+      "cuckoo_unclosed_think_loops_below_limit": 1,
+      "gpqa_lcb_bonsai": 7,
+      "gpqa_lcb_cuckoo": 5,
+      "bonsai_clean_k": 11.26,
+      "cuckoo_clean_k": 8.31,
+      "clean_length_delta_pct": -26.2
+    }
+  },
+  "cat0_v2_m1_max_32gb_incompressible_kv": {
+    "n_runs": 3,
+    "0.5K": {
+      "prefill_tok_s": 107.6,
+      "decode_med_tok_s": 25.18,
+      "decode_math_tok_s": 27.62,
+      "metal_gib": 15.584
+    },
+    "4K": {
+      "prefill_tok_s": 95.69,
+      "decode_med_tok_s": 24.82,
+      "decode_math_tok_s": 27.22,
+      "metal_gib": 15.65
+    },
+    "64K": {
+      "prefill_tok_s": 93.85,
+      "decode_med_tok_s": 22.49,
+      "decode_math_tok_s": 24.66,
+      "metal_gib": 16.784
+    },
+    "128K": {
+      "prefill_tok_s": 93.6,
+      "decode_med_tok_s": 22.45,
+      "decode_math_tok_s": 24.63,
+      "metal_gib": 17.994
+    },
+    "192K": {
+      "prefill_tok_s": 93.3,
+      "decode_med_tok_s": 21.04,
+      "decode_math_tok_s": 23.08,
+      "metal_gib": 19.204
+    },
+    "256K": {
+      "prefill_tok_s": 93.12,
+      "decode_med_tok_s": 15.67,
+      "decode_math_tok_s": 17.19,
+      "metal_gib": 20.414,
+      "swap_delta_mb": -213.7
+    }
+  },
+  "bonsai_25_m1_max_32gb_incompressible_kv": {
+    "n_runs": 3,
+    "4K": {
+      "active_gib": 7.529,
+      "prefill_peak_gib": 8.636,
+      "decode_tok_s": 19.51,
+      "prefill_inst_tok_s": 123.39,
+      "swap_delta_mb": -144.2
+    },
+    "64K": {
+      "active_gib": 11.247,
+      "prefill_peak_gib": 13.493,
+      "decode_tok_s": 10.11,
+      "prefill_inst_tok_s": 72.05,
+      "swap_delta_mb": -200.2
+    },
+    "128K": {
+      "active_gib": 15.247,
+      "prefill_peak_gib": 19.024,
+      "decode_tok_s": 5.17,
+      "prefill_inst_tok_s": 35.82,
+      "swap_delta_mb": -221.5
+    },
+    "256K": {
+      "active_gib": 23.247,
+      "prefill_peak_gib": 29.989,
+      "decode_tok_s": 0.01,
+      "prefill_inst_tok_s": 3.48,
+      "decode_swap_delta_mb": 3570.1,
+      "prefill_swap_delta_mb": 4656.0
+    }
+  },
+  "cat0_v2_multi_needle_5needles_overwrite": {
+    "65K": {
+      "pass": true,
+      "needles": "5/5",
+      "predicted": "815",
+      "prefill_tok_s": 94.49,
+      "decode_tok_s": 26.31,
+      "metal_gib": 16.85
+    },
+    "229K": {
+      "pass": true,
+      "needles": "5/5",
+      "predicted": "2093",
+      "prefill_tok_s": 93.38,
+      "decode_tok_s": 23.06,
+      "metal_gib": 19.88
+    }
+  }
+}

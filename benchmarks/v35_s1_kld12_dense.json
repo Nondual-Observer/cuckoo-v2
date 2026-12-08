@@ -1,0 +1,77 @@
+{
+  "sph_file": "Qwen38_27B_v35_148G_SGNE49.sph",
+  "n_docs": 12,
+  "positions": 43897,
+  "kld_mean": 0.006471,
+  "kld_median": 0.001366,
+  "kld_p99": 0.057631,
+  "kld_p99_9": 0.212398,
+  "top1_agreement_pct": 97.218,
+  "ppl_candidate": 2.4704,
+  "ppl_reference_bf16": 2.46285,
+  "ppl_ratio": 1.003065,
+  "kld_mean_long_agentic": null,
+  "by_source": {
+    "arxiv": {
+      "positions": 5166,
+      "kl_mean": 0.006447,
+      "top1_pct": 98.26
+    },
+    "finemath-4plus": {
+      "positions": 498,
+      "kl_mean": 0.027004,
+      "top1_pct": 94.38
+    },
+    "fineweb-edu": {
+      "positions": 1284,
+      "kl_mean": 0.008709,
+      "top1_pct": 95.87
+    },
+    "glaive-fc-v2": {
+      "positions": 127,
+      "kl_mean": 0.016002,
+      "top1_pct": 99.21
+    },
+    "hermes-fc": {
+      "positions": 286,
+      "kl_mean": 0.014014,
+      "top1_pct": 97.9
+    },
+    "openthoughts3": {
+      "positions": 6636,
+      "kl_mean": 0.005044,
+      "top1_pct": 97.26
+    },
+    "pubmed": {
+      "positions": 8312,
+      "kl_mean": 0.010432,
+      "top1_pct": 96.21
+    },
+    "smoltalk2/s1k": {
+      "positions": 15824,
+      "kl_mean": 0.00457,
+      "top1_pct": 97.29
+    },
+    "stackexchange": {
+      "positions": 758,
+      "kl_mean": 0.008597,
+      "top1_pct": 96.83
+    },
+    "stackv2-edu": {
+      "positions": 790,
+      "kl_mean": 0.004965,
+      "top1_pct": 97.22
+    },
+    "swe-smith": {
+      "positions": 3930,
+      "kl_mean": 0.003375,
+      "top1_pct": 98.68
+    },
+    "wildchat": {
+      "positions": 286,
+      "kl_mean": 0.013591,
+      "top1_pct": 93.36
+    }
+  },
+  "elapsed_s": 364.0
+}

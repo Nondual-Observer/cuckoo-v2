@@ -1,0 +1,40 @@
+Cuckoo Non-Commercial Research License v1.0
+
+Copyright (c) 2026 Igor M. Zhuk (ORCID: 0009-0003-1670-8388). All rights reserved.
+
+1. Scope and Grant of Academic / Non-Commercial Copyright License
+Subject to the terms and conditions of this License, the Licensor grants You a
+royalty-free, non-exclusive, non-transferable, revocable, worldwide copyright
+license to use, copy, inspect, and run the software, binary container formats
+(.sph), kernels, benchmark suites, and derivative compressed model weights
+solely for personal, educational, academic, and non-commercial scientific
+research purposes.
+
+2. Commercial Use Prohibited Without Separate License
+You may NOT use the software, kernels, container specifications, or compressed
+weights for any commercial purpose (including commercial products, paid SaaS or
+API hosting, internal corporate production inference, commercial game or
+application distribution, or paid consulting) without a separate prior written
+commercial license agreement from Igor M. Zhuk.
+
+3. Explicit Patent Reservation
+No patent license is granted for commercial use.
+The non-dyadic Paley Type-II orthogonal transforms, spherical quantization
+codecs (.sph), RoPE-Split 4-bit KV caches, norm-preserving geodesic weight
+surgery (SGNE), CAT(0) hyperbolic multi-pole block indexing, zero-rollback
+speculative Multi-Token Prediction (MTP) execution, and geometric runtime
+detectors implemented herein are the subject of pending Russian Patent
+Applications No. 2026137954 (filed 04.12.2026), No. 2026137952 (filed
+04.12.2026), No. 2026138012 (filed 06.12.2026), No. 2026138010 (filed
+06.12.2026), and No. 2026138007 (filed 06.12.2026).
+
+4. Upstream Model Attribution (Apache License 2.0, Section 4 Notice)
+Compatible compressed checkpoints (e.g., Qwen38_27B_v35_148G_SGNE49.sph) are
+derived from Qwen3.5 / Qwen3.8 base weights (Copyright Alibaba Cloud, originally
+released under Apache License 2.0). Pursuant to Section 4 of the Apache License
+2.0, this engine, the .sph container format, modifications, and derivative
+compressed weights as a whole are licensed solely under this Cuckoo
+Non-Commercial Research License v1.0 and NOT under Apache-2.0.
+
+5. Disclaimer of Warranty
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.

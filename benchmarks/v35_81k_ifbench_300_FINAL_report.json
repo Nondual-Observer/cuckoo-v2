@@ -1,0 +1,38 @@
+{
+  "file": "v35_81k_ifbench_300.jsonl",
+  "grader": "AllenAI IFBench official evaluation_lib (IFBench_test.jsonl)",
+  "n": 300,
+  "n_instructions": 344,
+  "unclosed_think": 3,
+  "hit_limit_81k": 2,
+  "a_loop_pre_think": 1,
+  "avg_gen_tokens": 7507.3,
+  "prompt_strict_ok": 243,
+  "prompt_strict_pct": 81.0,
+  "prompt_loose_ok": 258,
+  "prompt_loose_pct": 86.0,
+  "instruction_strict_ok": 286,
+  "instruction_strict_pct": 83.14,
+  "instruction_loose_ok": 301,
+  "instruction_loose_pct": 87.5,
+  "avg_4metric_pct": 84.41,
+  "overlap_vs_bonsai25_n153": {
+    "n": 153,
+    "cuckoo_v2_81k": {
+      "prompt_strict_pct": 87.58,
+      "prompt_loose_pct": 93.46,
+      "inst_strict_pct": 88.95,
+      "inst_loose_pct": 94.19,
+      "unclosed": 0,
+      "limit": 0
+    },
+    "bonsai_25_32k": {
+      "prompt_strict_pct": 83.66,
+      "prompt_loose_pct": 86.93,
+      "inst_strict_pct": 85.47,
+      "inst_loose_pct": 88.37,
+      "unclosed": 1,
+      "limit": 1
+    }
+  }
+}

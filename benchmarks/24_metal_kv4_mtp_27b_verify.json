@@ -1,0 +1,63 @@
+{
+  "model": "Qwen38_27B_v33_HP155_SGNE28D32.sph",
+  "mtp": "MTP_Qwen38_27B_v32_S63_FP16_TH0.sph",
+  "resident_gib": 15.755,
+  "tests": {
+    "niah_4k_parity_kv4": {
+      "prompt_tokens": 3076,
+      "far_tier_tokens": 2804,
+      "bit_identical_t0": true,
+      "niah_pass": true,
+      "output": "7394821<|im_end|>",
+      "std_tok_s": 3.31,
+      "mtp_tok_s": 4.6,
+      "speedup": 1.39,
+      "mtp_accept_rate": 1.0,
+      "avg_toks_per_step": 1.75,
+      "kv_gib": 0.068,
+      "peak_gib": 18.427
+    },
+    "niah_8k_kv4_mtp": {
+      "prompt_tokens": 7076,
+      "far_tier_tokens": 6804,
+      "niah_pass": true,
+      "output": "5829147<|im_end|>",
+      "ttft_s": 191.82,
+      "mtp_tok_s": 4.01,
+      "mtp_accept_rate": 1.0,
+      "kv_gib": 0.137,
+      "peak_gib": 18.498
+    },
+    "niah_16k_kv4_mtp": {
+      "prompt_tokens": 14076,
+      "far_tier_tokens": 13804,
+      "niah_pass": true,
+      "output": "9146308<|im_end|>",
+      "ttft_s": 328.67,
+      "mtp_tok_s": 5.44,
+      "mtp_accept_rate": 1.0,
+      "kv_gib": 0.258,
+      "peak_gib": 18.621
+    },
+    "thinking_t10_kv4_mtp": {
+      "gen_tokens": 512,
+      "ttft_s": 4.19,
+      "mtp_tok_s": 10.91,
+      "mtp_accept_rate": 0.9617,
+      "avg_toks_per_step": 1.958,
+      "kv_gib": 0.024,
+      "peak_gib": 18.621,
+      "output_tail": " 0 or 5, no\n- 1013/7: 7×144 = 1008, 1013-1008=5, no\n- 1013/11: 11×92 = 1012, 1013-1012=1, no\n- 1013/13: 13×77 = 1001, 1013-1001=12, no\n- 1013/17: 17×59 = 1003, 1013-1003=10, no\n- 1013/19: 19×53 = 1007, 1013-1007=6, no\n- "
+    }
+  },
+  "memory_envelope_mac_32gb": {
+    "weights_plus_mtp_gib": 15.755,
+    "kv4_32k_17layers_gib": 0.579,
+    "total_32k_gib": 16.333,
+    "kv4_262k_17layers_gib": 4.53,
+    "total_262k_gib": 20.284,
+    "dense_262k_17layers_gib": 17.0,
+    "total_dense_262k_gib": 32.755
+  },
+  "elapsed_s": 770.2
+}

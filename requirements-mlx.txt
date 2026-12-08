@@ -1,0 +1,4 @@
+# Apple Silicon Python + MLX inference stack (macOS, M1/M2/M3/M4, >= 24-32 GB unified memory)
+mlx>=0.22.0
+numpy>=1.26.0
+tokenizers>=0.20.0

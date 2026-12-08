@@ -1,0 +1,11 @@
+{
+  "engine": "49_cuckoo_27b_metal_tnr_turbo_v5.py",
+  "hardware": "Apple M1 Max 32 GB",
+  "weights": "Qwen38_27B_v35_148G_SGNE49.sph + MTP_Qwen38_27B_v35_S255_FP16.sph",
+  "mode": "twocone_tree6 (n_main=3)",
+  "tasks": [
+    {"name": "math_aime", "decode_tok_s": 19.27, "avg_toks_per_step": 3.131, "gen_tokens": 192, "peak_gib": 15.774},
+    {"name": "code_py", "decode_tok_s": 20.39, "avg_toks_per_step": 3.131, "gen_tokens": 192, "peak_gib": 15.766}
+  ],
+  "mean_decode_tok_s": 19.83
+}

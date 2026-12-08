@@ -1,0 +1,42 @@
+{
+  "n_total": 100,
+  "n_closed": 100,
+  "n_eos": 100,
+  "n_a_loop": 0,
+  "n_b_loop": 0,
+  "avg_gen_tokens": 2796.7,
+  "med_gen_tokens": 1673,
+  "max_gen_tokens": 14400,
+  "correct": 80,
+  "graded": 100,
+  "pending_judge": 0,
+  "accuracy_pct": 80.0,
+  "by_category": {
+    "Academia": {
+      "correct": 4,
+      "incorrect": 1
+    },
+    "Company_Documents": {
+      "correct": 52,
+      "incorrect": 11
+    },
+    "Government_Consultations": {
+      "correct": 6,
+      "incorrect": 5
+    },
+    "Industry_Reports": {
+      "correct": 7,
+      "incorrect": 1
+    },
+    "Legal": {
+      "incorrect": 2,
+      "correct": 4
+    },
+    "Marketing": {
+      "correct": 6
+    },
+    "Survey_Reports": {
+      "correct": 1
+    }
+  }
+}
