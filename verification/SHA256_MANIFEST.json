@@ -1,5 +1,6 @@
 {
-  "file_count": 78,
+  "repository": "Nondual-Observer/cuckoo-v2",
+  "file_count": 79,
   "files_sha256": {
     ".gitignore": "4af80f397b3c80e1d40b728e8d4e724a5f532836b5e3eee8807aa7d39418a127",
     "CITATION.cff": "0597a21e32157305168fe506d5ffb1813a72e95738bbd7cc09831041a76ccd15",
@@ -7,7 +8,6 @@
     "LICENSE": "7aa642a878b36be8918167108ed27c167c0e068ee79232d01673dc41c2b86dfd",
     "README.md": "b03837c6d6435fcc0ba03c6c73fc839b40a532a0726d0ca485f58e760ef513cf",
     "README_RU.md": "1e56b38dffff18041d857b86aeda784e425b7d5cfe9fc471e93b91cd755a256e",
-    "SHA256SUMS.txt": "a1eefdbb6ebf6c5cc2979f01562eaeaabc1ebf7887cd418cc5ea35be61fb69c9",
     "article/ARTICLE_EN.md": "7ad46cd0a366d4e545edd44cd2df92996ceeefc31c5e96d33af1d9c3626e8e44",
     "article/ARTICLE_RU.md": "de6566ad033fca339b7a5af508cce433a46c2a534e0b71c02b7ddf992388abef",
     "article/COMPRESSION_EN.md": "e01a4eee552906cf4b10a9b0bdf168f016608edca19a1de6010ffbfd1f0e5da1",
@@ -22,6 +22,8 @@
     "benchmarks/bonsai25_81k_ifbench_300_FINAL_report.json": "e182fc41ca430b7ddc3857fa45a9d10f7c7bbc16262584f0dbeb8b257f8e7aac",
     "benchmarks/bonsai25_lcbv6_89_partial_grade.json": "8ecfe6c65767cb59d29510f60fb92a979f49de759ed79f01fd85a62be1236dbe",
     "benchmarks/cat0_v2_multi_needle_65k_229k_report.json": "1c06d8040204fc25ecc485784598d3252454e8e82c91d7eb5a8852dc83b60997",
+    "benchmarks/exp06_bonsai25_mlx_scaling_results.json": "f9481e9d024cee8288db8499b362669ae36a876cdb002d7808f1a5ae0af5ef6d",
+    "benchmarks/exp08_prefill_bonsai25_mlx.json": "2da7dc756b0dd33fee1da9af4df27042ad32c1c6aec278d8302768e218ac7c5f",
     "benchmarks/pareto_v33_summary.json": "b46db534104762dad7691e4338cb52b7dc80f4bd6f79d09a97e25560e87ee342",
     "benchmarks/results_02_qwen38_27b_layerwise_ablation.json": "74031f2f2b12c397e2a180b6296cf83409c423f77b9741860cc60be4b91caecc",
     "benchmarks/results_03_qwen35_4b_end2end_sph_v4_vs_v32.json": "bf82734f61c5e0b81711ab4350d0b7a2a357a3622e1996b56c7e54d18de57a90",
