@@ -154,79 +154,160 @@ def sparse_dist_np(
     return cand_idx, probs_c, p_map
 
 
-# 1024-tiled Zero-Unpack S63_FP16 Metal GEMV/GEMM (M_TOK in {1, 2}, ONLY 2 KB / 4 KB smem -> MAX GPU occupancy!):
-_METAL_S63_TILED_SRC = """
-    LUT_DECL
-    uint row  = threadgroup_position_in_grid.x * 8 + thread_position_in_threadgroup.y;
+# Direct-L1 2-rows/warp float4 Zero-Unpack S63_FP16 Metal GEMV/GEMM (0 smem, 0 barriers, constant float LUT[16] in header):
+_METAL_S63_DIRECT_M1_SRC = """
     uint lane = thread_position_in_threadgroup.x; // 0..31
-    uint tid  = thread_position_in_threadgroup.y * 32 + lane; // 0..255
+    uint wy   = thread_position_in_threadgroup.y; // 0..3
+    uint row0 = threadgroup_position_in_grid.x * 8u + wy * 2u;
+    uint row1 = row0 + 1u;
     uint n_rows = (uint)w_u32_shape[0];
+    bool v0 = (row0 < n_rows);
+    bool v1 = (row1 < n_rows);
 
-    threadgroup half s_x[M_TOK][1024];
-    float acc[M_TOK];
-    #pragma unroll
-    for (uint b = 0; b < M_TOK; ++b) acc[b] = 0.0f;
+    constexpr uint U4_PER_ROW = K_DIM / 32u;
+    constexpr uint G_PER_ROW  = K_DIM / 64u;
+    device const uint4* w_r0 = (device const uint4*)(w_u32 + (uint64_t)row0 * (K_DIM / 8u));
+    device const half*  g_r0 = gam + (uint64_t)row0 * G_PER_ROW;
+    device const uint4* w_r1 = (device const uint4*)(w_u32 + (uint64_t)row1 * (K_DIM / 8u));
+    device const half*  g_r1 = gam + (uint64_t)row1 * G_PER_ROW;
+    device const half4* x_h4 = (device const half4*)x_in;
 
-    device const uint4* w_row = (device const uint4*)(w_u32 + (uint64_t)row * (K_DIM / 8));
-    device const half*  g_row = gam + (uint64_t)row * (K_DIM / 64);
+    float acc0 = 0.0f;
+    float acc1 = 0.0f;
 
-    for (uint it = 0; it < (K_DIM / 1024); ++it) {
-        uint k_base = it * 1024u;
-        uint total_u4 = M_TOK * 128u;
-        for (uint i = tid; i < total_u4; i += 256u) {
-            uint b = i >> 7;
-            uint j = i & 127u;
-            device const uint4* src = (device const uint4*)(x_in + b * K_DIM + k_base);
-            threadgroup uint4*  dst = (threadgroup uint4*)(s_x[b]);
-            dst[j] = src[j];
+    for (uint idx4 = lane; idx4 < U4_PER_ROW; idx4 += 32u) {
+        uint x4 = idx4 << 3;
+        float4 xv0 = float4(x_h4[x4 + 0]); float4 xv1 = float4(x_h4[x4 + 1]);
+        float4 xv2 = float4(x_h4[x4 + 2]); float4 xv3 = float4(x_h4[x4 + 3]);
+        float4 xv4 = float4(x_h4[x4 + 4]); float4 xv5 = float4(x_h4[x4 + 5]);
+        float4 xv6 = float4(x_h4[x4 + 6]); float4 xv7 = float4(x_h4[x4 + 7]);
+
+        if (v0) {
+            uint4 wv = w_r0[idx4];
+            float sc = float(g_r0[idx4 >> 1]);
+            uint w0 = wv.x, w1 = wv.y, w2 = wv.z, w3 = wv.w;
+            float4 d0 = float4(LUT[(w0 >>  0) & 0xFu], LUT[(w0 >>  4) & 0xFu], LUT[(w0 >>  8) & 0xFu], LUT[(w0 >> 12) & 0xFu]);
+            float4 d1 = float4(LUT[(w0 >> 16) & 0xFu], LUT[(w0 >> 20) & 0xFu], LUT[(w0 >> 24) & 0xFu], LUT[(w0 >> 28) & 0xFu]);
+            float4 d2 = float4(LUT[(w1 >>  0) & 0xFu], LUT[(w1 >>  4) & 0xFu], LUT[(w1 >>  8) & 0xFu], LUT[(w1 >> 12) & 0xFu]);
+            float4 d3 = float4(LUT[(w1 >> 16) & 0xFu], LUT[(w1 >> 20) & 0xFu], LUT[(w1 >> 24) & 0xFu], LUT[(w1 >> 28) & 0xFu]);
+            float4 d4 = float4(LUT[(w2 >>  0) & 0xFu], LUT[(w2 >>  4) & 0xFu], LUT[(w2 >>  8) & 0xFu], LUT[(w2 >> 12) & 0xFu]);
+            float4 d5 = float4(LUT[(w2 >> 16) & 0xFu], LUT[(w2 >> 20) & 0xFu], LUT[(w2 >> 24) & 0xFu], LUT[(w2 >> 28) & 0xFu]);
+            float4 d6 = float4(LUT[(w3 >>  0) & 0xFu], LUT[(w3 >>  4) & 0xFu], LUT[(w3 >>  8) & 0xFu], LUT[(w3 >> 12) & 0xFu]);
+            float4 d7 = float4(LUT[(w3 >> 16) & 0xFu], LUT[(w3 >> 20) & 0xFu], LUT[(w3 >> 24) & 0xFu], LUT[(w3 >> 28) & 0xFu]);
+            float4 s = d0 * xv0;
+            s = fma(d1, xv1, s); s = fma(d2, xv2, s); s = fma(d3, xv3, s);
+            s = fma(d4, xv4, s); s = fma(d5, xv5, s); s = fma(d6, xv6, s); s = fma(d7, xv7, s);
+            acc0 = fma((s.x + s.y) + (s.z + s.w), sc, acc0);
         }
-        threadgroup_barrier(mem_flags::mem_threadgroup);
-
-        if (row < n_rows) {
-            uint idx4 = it * 32u + lane;
-            uint4 wv  = w_row[idx4];
-            float sc  = float(g_row[idx4 >> 1]);
-            uint xo   = lane << 5;
-
-            float st[M_TOK];
-            #pragma unroll
-            for (uint b = 0; b < M_TOK; ++b) st[b] = 0.0f;
-
-            uint words[4] = {wv.x, wv.y, wv.z, wv.w};
-            #pragma unroll
-            for (uint wi = 0; wi < 4; ++wi) {
-                uint ww = words[wi];
-                float d0 = LUT[(ww >>  0) & 0xFu], d1 = LUT[(ww >>  4) & 0xFu];
-                float d2 = LUT[(ww >>  8) & 0xFu], d3 = LUT[(ww >> 12) & 0xFu];
-                float d4 = LUT[(ww >> 16) & 0xFu], d5 = LUT[(ww >> 20) & 0xFu];
-                float d6 = LUT[(ww >> 24) & 0xFu], d7 = LUT[(ww >> 28) & 0xFu];
-                uint xw = xo + (wi << 3);
-                #pragma unroll
-                for (uint b = 0; b < M_TOK; ++b) {
-                    float sb = st[b];
-                    sb = fma(d0, float(s_x[b][xw + 0]), sb);
-                    sb = fma(d1, float(s_x[b][xw + 1]), sb);
-                    sb = fma(d2, float(s_x[b][xw + 2]), sb);
-                    sb = fma(d3, float(s_x[b][xw + 3]), sb);
-                    sb = fma(d4, float(s_x[b][xw + 4]), sb);
-                    sb = fma(d5, float(s_x[b][xw + 5]), sb);
-                    sb = fma(d6, float(s_x[b][xw + 6]), sb);
-                    sb = fma(d7, float(s_x[b][xw + 7]), sb);
-                    st[b] = sb;
-                }
-            }
-            #pragma unroll
-            for (uint b = 0; b < M_TOK; ++b) acc[b] = fma(st[b], sc, acc[b]);
+        if (v1) {
+            uint4 wv = w_r1[idx4];
+            float sc = float(g_r1[idx4 >> 1]);
+            uint w0 = wv.x, w1 = wv.y, w2 = wv.z, w3 = wv.w;
+            float4 d0 = float4(LUT[(w0 >>  0) & 0xFu], LUT[(w0 >>  4) & 0xFu], LUT[(w0 >>  8) & 0xFu], LUT[(w0 >> 12) & 0xFu]);
+            float4 d1 = float4(LUT[(w0 >> 16) & 0xFu], LUT[(w0 >> 20) & 0xFu], LUT[(w0 >> 24) & 0xFu], LUT[(w0 >> 28) & 0xFu]);
+            float4 d2 = float4(LUT[(w1 >>  0) & 0xFu], LUT[(w1 >>  4) & 0xFu], LUT[(w1 >>  8) & 0xFu], LUT[(w1 >> 12) & 0xFu]);
+            float4 d3 = float4(LUT[(w1 >> 16) & 0xFu], LUT[(w1 >> 20) & 0xFu], LUT[(w1 >> 24) & 0xFu], LUT[(w1 >> 28) & 0xFu]);
+            float4 d4 = float4(LUT[(w2 >>  0) & 0xFu], LUT[(w2 >>  4) & 0xFu], LUT[(w2 >>  8) & 0xFu], LUT[(w2 >> 12) & 0xFu]);
+            float4 d5 = float4(LUT[(w2 >> 16) & 0xFu], LUT[(w2 >> 20) & 0xFu], LUT[(w2 >> 24) & 0xFu], LUT[(w2 >> 28) & 0xFu]);
+            float4 d6 = float4(LUT[(w3 >>  0) & 0xFu], LUT[(w3 >>  4) & 0xFu], LUT[(w3 >>  8) & 0xFu], LUT[(w3 >> 12) & 0xFu]);
+            float4 d7 = float4(LUT[(w3 >> 16) & 0xFu], LUT[(w3 >> 20) & 0xFu], LUT[(w3 >> 24) & 0xFu], LUT[(w3 >> 28) & 0xFu]);
+            float4 s = d0 * xv0;
+            s = fma(d1, xv1, s); s = fma(d2, xv2, s); s = fma(d3, xv3, s);
+            s = fma(d4, xv4, s); s = fma(d5, xv5, s); s = fma(d6, xv6, s); s = fma(d7, xv7, s);
+            acc1 = fma((s.x + s.y) + (s.z + s.w), sc, acc1);
         }
-        threadgroup_barrier(mem_flags::mem_threadgroup);
     }
 
-    if (row < n_rows) {
-        #pragma unroll
-        for (uint b = 0; b < M_TOK; ++b) {
-            float v = simd_sum(acc[b]);
-            if (lane == 0) y_out[b * n_rows + row] = half(v);
+    if (v0) {
+        float r = simd_sum(acc0);
+        if (lane == 0) y_out[row0] = half(r);
+    }
+    if (v1) {
+        float r = simd_sum(acc1);
+        if (lane == 0) y_out[row1] = half(r);
+    }
+"""
+
+_METAL_S63_DIRECT_M2_SRC = """
+    uint lane = thread_position_in_threadgroup.x; // 0..31
+    uint wy   = thread_position_in_threadgroup.y; // 0..3
+    uint row0 = threadgroup_position_in_grid.x * 8u + wy * 2u;
+    uint row1 = row0 + 1u;
+    uint n_rows = (uint)w_u32_shape[0];
+    bool v0 = (row0 < n_rows);
+    bool v1 = (row1 < n_rows);
+
+    constexpr uint U4_PER_ROW = K_DIM / 32u;
+    constexpr uint G_PER_ROW  = K_DIM / 64u;
+    device const uint4* w_r0 = (device const uint4*)(w_u32 + (uint64_t)row0 * (K_DIM / 8u));
+    device const half*  g_r0 = gam + (uint64_t)row0 * G_PER_ROW;
+    device const uint4* w_r1 = (device const uint4*)(w_u32 + (uint64_t)row1 * (K_DIM / 8u));
+    device const half*  g_r1 = gam + (uint64_t)row1 * G_PER_ROW;
+    device const half4* x0_h4 = (device const half4*)x_in;
+    device const half4* x1_h4 = (device const half4*)(x_in + K_DIM);
+
+    float acc0_0 = 0.0f, acc0_1 = 0.0f;
+    float acc1_0 = 0.0f, acc1_1 = 0.0f;
+
+    for (uint idx4 = lane; idx4 < U4_PER_ROW; idx4 += 32u) {
+        uint x4 = idx4 << 3;
+        float4 a0 = float4(x0_h4[x4 + 0]); float4 a1 = float4(x0_h4[x4 + 1]);
+        float4 a2 = float4(x0_h4[x4 + 2]); float4 a3 = float4(x0_h4[x4 + 3]);
+        float4 a4 = float4(x0_h4[x4 + 4]); float4 a5 = float4(x0_h4[x4 + 5]);
+        float4 a6 = float4(x0_h4[x4 + 6]); float4 a7 = float4(x0_h4[x4 + 7]);
+
+        float4 b0 = float4(x1_h4[x4 + 0]); float4 b1 = float4(x1_h4[x4 + 1]);
+        float4 b2 = float4(x1_h4[x4 + 2]); float4 b3 = float4(x1_h4[x4 + 3]);
+        float4 b4 = float4(x1_h4[x4 + 4]); float4 b5 = float4(x1_h4[x4 + 5]);
+        float4 b6 = float4(x1_h4[x4 + 6]); float4 b7 = float4(x1_h4[x4 + 7]);
+
+        if (v0) {
+            uint4 wv = w_r0[idx4];
+            float sc = float(g_r0[idx4 >> 1]);
+            uint w0 = wv.x, w1 = wv.y, w2 = wv.z, w3 = wv.w;
+            float4 d0 = float4(LUT[(w0 >>  0) & 0xFu], LUT[(w0 >>  4) & 0xFu], LUT[(w0 >>  8) & 0xFu], LUT[(w0 >> 12) & 0xFu]);
+            float4 d1 = float4(LUT[(w0 >> 16) & 0xFu], LUT[(w0 >> 20) & 0xFu], LUT[(w0 >> 24) & 0xFu], LUT[(w0 >> 28) & 0xFu]);
+            float4 d2 = float4(LUT[(w1 >>  0) & 0xFu], LUT[(w1 >>  4) & 0xFu], LUT[(w1 >>  8) & 0xFu], LUT[(w1 >> 12) & 0xFu]);
+            float4 d3 = float4(LUT[(w1 >> 16) & 0xFu], LUT[(w1 >> 20) & 0xFu], LUT[(w1 >> 24) & 0xFu], LUT[(w1 >> 28) & 0xFu]);
+            float4 d4 = float4(LUT[(w2 >>  0) & 0xFu], LUT[(w2 >>  4) & 0xFu], LUT[(w2 >>  8) & 0xFu], LUT[(w2 >> 12) & 0xFu]);
+            float4 d5 = float4(LUT[(w2 >> 16) & 0xFu], LUT[(w2 >> 20) & 0xFu], LUT[(w2 >> 24) & 0xFu], LUT[(w2 >> 28) & 0xFu]);
+            float4 d6 = float4(LUT[(w3 >>  0) & 0xFu], LUT[(w3 >>  4) & 0xFu], LUT[(w3 >>  8) & 0xFu], LUT[(w3 >> 12) & 0xFu]);
+            float4 d7 = float4(LUT[(w3 >> 16) & 0xFu], LUT[(w3 >> 20) & 0xFu], LUT[(w3 >> 24) & 0xFu], LUT[(w3 >> 28) & 0xFu]);
+            float4 sa = d0 * a0; sa = fma(d1, a1, sa); sa = fma(d2, a2, sa); sa = fma(d3, a3, sa);
+            sa = fma(d4, a4, sa); sa = fma(d5, a5, sa); sa = fma(d6, a6, sa); sa = fma(d7, a7, sa);
+            float4 sb = d0 * b0; sb = fma(d1, b1, sb); sb = fma(d2, b2, sb); sb = fma(d3, b3, sb);
+            sb = fma(d4, b4, sb); sb = fma(d5, b5, sb); sb = fma(d6, b6, sb); sb = fma(d7, b7, sb);
+            acc0_0 = fma((sa.x + sa.y) + (sa.z + sa.w), sc, acc0_0);
+            acc0_1 = fma((sb.x + sb.y) + (sb.z + sb.w), sc, acc0_1);
         }
+        if (v1) {
+            uint4 wv = w_r1[idx4];
+            float sc = float(g_r1[idx4 >> 1]);
+            uint w0 = wv.x, w1 = wv.y, w2 = wv.z, w3 = wv.w;
+            float4 d0 = float4(LUT[(w0 >>  0) & 0xFu], LUT[(w0 >>  4) & 0xFu], LUT[(w0 >>  8) & 0xFu], LUT[(w0 >> 12) & 0xFu]);
+            float4 d1 = float4(LUT[(w0 >> 16) & 0xFu], LUT[(w0 >> 20) & 0xFu], LUT[(w0 >> 24) & 0xFu], LUT[(w0 >> 28) & 0xFu]);
+            float4 d2 = float4(LUT[(w1 >>  0) & 0xFu], LUT[(w1 >>  4) & 0xFu], LUT[(w1 >>  8) & 0xFu], LUT[(w1 >> 12) & 0xFu]);
+            float4 d3 = float4(LUT[(w1 >> 16) & 0xFu], LUT[(w1 >> 20) & 0xFu], LUT[(w1 >> 24) & 0xFu], LUT[(w1 >> 28) & 0xFu]);
+            float4 d4 = float4(LUT[(w2 >>  0) & 0xFu], LUT[(w2 >>  4) & 0xFu], LUT[(w2 >>  8) & 0xFu], LUT[(w2 >> 12) & 0xFu]);
+            float4 d5 = float4(LUT[(w2 >> 16) & 0xFu], LUT[(w2 >> 20) & 0xFu], LUT[(w2 >> 24) & 0xFu], LUT[(w2 >> 28) & 0xFu]);
+            float4 d6 = float4(LUT[(w3 >>  0) & 0xFu], LUT[(w3 >>  4) & 0xFu], LUT[(w3 >>  8) & 0xFu], LUT[(w3 >> 12) & 0xFu]);
+            float4 d7 = float4(LUT[(w3 >> 16) & 0xFu], LUT[(w3 >> 20) & 0xFu], LUT[(w3 >> 24) & 0xFu], LUT[(w3 >> 28) & 0xFu]);
+            float4 sa = d0 * a0; sa = fma(d1, a1, sa); sa = fma(d2, a2, sa); sa = fma(d3, a3, sa);
+            sa = fma(d4, a4, sa); sa = fma(d5, a5, sa); sa = fma(d6, a6, sa); sa = fma(d7, a7, sa);
+            float4 sb = d0 * b0; sb = fma(d1, b1, sb); sb = fma(d2, b2, sb); sb = fma(d3, b3, sb);
+            sb = fma(d4, b4, sb); sb = fma(d5, b5, sb); sb = fma(d6, b6, sb); sb = fma(d7, b7, sb);
+            acc1_0 = fma((sa.x + sa.y) + (sa.z + sa.w), sc, acc1_0);
+            acc1_1 = fma((sb.x + sb.y) + (sb.z + sb.w), sc, acc1_1);
+        }
+    }
+
+    if (v0) {
+        float r0 = simd_sum(acc0_0); float r1 = simd_sum(acc0_1);
+        if (lane == 0) { y_out[row0] = half(r0); y_out[n_rows + row0] = half(r1); }
+    }
+    if (v1) {
+        float r0 = simd_sum(acc1_0); float r1 = simd_sum(acc1_1);
+        if (lane == 0) { y_out[row1] = half(r0); y_out[n_rows + row1] = half(r1); }
     }
 """
 
@@ -656,17 +737,19 @@ class Cuckoo27BMetalEngine:
             self.h64_f32 = mx.array(build_h64_np())
             self.h64_mx = self.h64_f32.astype(mx.float16)
 
-            lut_decl = "constexpr float LUT[16] = {" + ", ".join(f"{v:.6f}f" for v in self.lut16_list) + "};"
+            lut_header = "constant float LUT[16] = {" + ", ".join(f"{v:.6f}f" for v in self.lut16_list) + "};\n"
             self._kern_tiled: dict[tuple[int, int], Any] = {}
             self._kern_tiled_i8: dict[tuple[int, int], Any] = {}
             for kd in sorted({self.D_MODEL, self.FULL_O_DIM, 2 * self.D_MODEL}):
                 assert kd % 1024 == 0
                 for mt in (1, 2):
+                    src_u4 = _METAL_S63_DIRECT_M1_SRC if mt == 1 else _METAL_S63_DIRECT_M2_SRC
                     self._kern_tiled[(kd, mt)] = mx.fast.metal_kernel(
-                        name=f"sph3_27b_tiled_k{kd}_m{mt}",
+                        name=f"sph3_27b_direct_k{kd}_m{mt}",
                         input_names=["x_in", "w_u32", "gam"],
                         output_names=["y_out"],
-                        source=_METAL_S63_TILED_SRC.replace("LUT_DECL", lut_decl).replace("K_DIM", str(kd)).replace("M_TOK", str(mt)),
+                        header=lut_header,
+                        source=src_u4.replace("K_DIM", str(kd)),
                     )
                     self._kern_tiled_i8[(kd, mt)] = mx.fast.metal_kernel(
                         name=f"sph3_27b_tiled_i8_k{kd}_m{mt}",
@@ -677,7 +760,7 @@ class Cuckoo27BMetalEngine:
 
             assert self.D_FFN % 4 == 0 and self.D_MODEL % 64 == 0
             wd_repl = lambda s: (
-                s.replace("LUT_DECL", lut_decl)
+                s.replace("LUT_DECL", "")
                 .replace("K_SPLIT", str(self.D_FFN // 4))
                 .replace("N_GAM_ROW", str(self.D_MODEL // 64))
                 .replace("U32_PER_ROW", str(self.D_MODEL // 8))
@@ -688,12 +771,14 @@ class Cuckoo27BMetalEngine:
                 name=f"sph3_27b_wd_{self.D_FFN}_{self.D_MODEL}",
                 input_names=["c_in", "w_u32", "gam"],
                 output_names=["out_part"],
+                header=lut_header,
                 source=wd_repl(_METAL_WDOWN_SRC),
             )
             self._kern_wd2 = mx.fast.metal_kernel(
                 name=f"sph3_27b_wd2_{self.D_FFN}_{self.D_MODEL}",
                 input_names=["c_in", "w_u32", "gam"],
                 output_names=["out_part"],
+                header=lut_header,
                 source=wd_repl(_METAL_WDOWN_2TOK_SRC),
             )
             self._kern_wd_i8 = mx.fast.metal_kernel(
@@ -1124,9 +1209,10 @@ class Cuckoo27BMetalEngine:
         ktbl = self._kern_tiled_i8 if fmt == "i8" else self._kern_tiled
         if (C, M) in ktbl:
             gx = ((R + 7) // 8) * 32
+            tg_y = 8 if fmt == "i8" else 4
             y = ktbl[(C, M)](
                 inputs=[xh, qspec["w"], qspec["sc"]],
-                grid=(gx, 8, 1), threadgroup=(32, 8, 1),
+                grid=(gx, tg_y, 1), threadgroup=(32, tg_y, 1),
                 output_shapes=[(M, R)], output_dtypes=[mx.float16],
             )[0]
         else:
@@ -1437,6 +1523,56 @@ class Cuckoo27BMetalEngine:
         _, hlr = self._rms_rot64(u_last, mp["norm"], self.h64_mx)
         return self.qmm(hlr[:, 0, :], self.lm_head_q)[0], u_last
 
+    def _build_gpu_sampler_helpers(self, vocab_size: int, temperature: float, top_p: float, top_k: int, presence_penalty: float):
+        mx = self.mx
+        k_eff = min(max(1, int(top_k)), int(vocab_size))
+        inv_t = mx.array(1.0 / max(float(temperature), 1e-7), dtype=mx.float32)
+        top_p_f = float(top_p)
+        use_top_p = (0.0 < top_p_f < 1.0)
+        top_p_mx = mx.array(top_p_f, dtype=mx.float32)
+        has_pp = (float(presence_penalty) > 0.0)
+        pp_mx = mx.array(float(presence_penalty), dtype=mx.float32)
+        ar_k = mx.arange(k_eff, dtype=mx.int32)
+        one_f32 = mx.array(1.0, dtype=mx.float32)
+        eps_f32 = mx.array(1e-12, dtype=mx.float32)
+        zero_f32 = mx.array(0.0, dtype=mx.float32)
+
+        def _topk_dist(logits_1d, seen_m):
+            lg = logits_1d.reshape(-1).astype(mx.float32)
+            if has_pp and seen_m is not None:
+                lg = lg - pp_mx * seen_m
+            part_idx = mx.argpartition(-lg, kth=k_eff - 1)[:k_eff]
+            part_v = lg[part_idx]
+            ord_k = mx.argsort(-part_v)
+            ids = part_idx[ord_k].astype(mx.int32)
+            vals = part_v[ord_k]
+            probs = mx.exp((vals - vals[0]) * inv_t)
+            probs = probs / mx.maximum(mx.sum(probs), eps_f32)
+            if use_top_p:
+                cs = mx.cumsum(probs)
+                keep = ((cs - probs) < top_p_mx) | (ar_k == 0)
+                probs = mx.where(keep, probs, zero_f32)
+                probs = probs / mx.maximum(mx.sum(probs), eps_f32)
+            return ids, probs
+
+        def _pick(ids, probs, u_scalar):
+            cs = mx.cumsum(probs)
+            idx = mx.minimum(mx.sum((cs <= u_scalar).astype(mx.int32)), k_eff - 1)
+            return ids[idx]
+
+        def _mark_seen(seen_m, tok_i32):
+            if (not has_pp) or seen_m is None:
+                return seen_m
+            return mx.minimum(seen_m.at[tok_i32].add(one_f32), one_f32)
+
+        def _argmax_seen(logits_1d, seen_m):
+            lg = logits_1d.reshape(-1).astype(mx.float32)
+            if has_pp and seen_m is not None:
+                lg = lg - pp_mx * seen_m
+            return mx.argmax(lg, axis=-1).astype(mx.int32)
+
+        return k_eff, has_pp, _topk_dist, _pick, _mark_seen, _argmax_seen
+
     def generate_single(
         self, prompt: str, max_new_tokens: int = 512, temperature: float = 1.0,
         top_p: float = 0.95, top_k: int = 20, presence_penalty: float = 0.0,
@@ -1473,58 +1609,147 @@ class Cuckoo27BMetalEngine:
         ttft = time.perf_counter() - t0
 
         rng = np.random.default_rng(seed)
-        seen: set[int] = set()
         gen_ids: list[int] = []
         t_dec = time.perf_counter()
-        for step in range(max_new_tokens):
-            nxt = sample_token_np(np.array(logits[0], dtype=np.float32), temperature, top_p, top_k, presence_penalty, seen, rng)
-            gen_ids.append(nxt)
-            seen.add(nxt)
-            if nxt in EOS_IDS or len(gen_ids) >= max_new_tokens:
-                break
-            pos = Tp + step
-            fidx = h_base + pos
-            cp = cos_tbl[pos:pos + 1][None, None, :, :]
-            sp = sin_tbl[pos:pos + 1][None, None, :, :]
-            h = self.embed_lookup(mx.array([nxt], dtype=mx.int32))[:, None, :]
-            fi = di = 0
-            for lp in self.layers:
-                x, xr = self._rms_rot64(h, lp["in_ln"], self.h64_mx)
-                if lp["is_full"]:
-                    q, k, v, ga = self._fullattn_qkv_prep(self.qmm(xr, lp["w_qkv"]), lp["qn"], lp["kn"], cp, sp)
-                    if kv_layers is not None:
-                        att = kv_layers[fi].attend_with_staged(q, k[0], v[0])
-                        kv_layers[fi].commit_tokens(k[0], v[0], 1)
-                    else:
-                        k_flat[fi][fidx] = k.reshape(-1, self.ATTN_HD)
-                        v_flat[fi][fidx] = v.reshape(-1, self.ATTN_HD)
-                        kv_k_v = k_flat[fi].reshape(1, self.N_KV_HEADS, max_seq, self.ATTN_HD)[:, :, :pos + 1, :]
-                        kv_v_v = v_flat[fi].reshape(1, self.N_KV_HEADS, max_seq, self.ATTN_HD)[:, :, :pos + 1, :]
-                        att = mx.fast.scaled_dot_product_attention(q, kv_k_v, kv_v_v, scale=self.ATTN_SCALE, mask=None)
-                    att = att.transpose(0, 2, 1, 3).reshape(1, 1, self.FULL_O_DIM) * ga
-                    y_a = self.qmm(self._rot64_only(att, self.h64_mx), lp["wo"])
-                    fi += 1
+        greedy = (temperature <= 1e-7)
+        use_gpu_samp = greedy or (temperature > 1e-7 and top_k > 0)
+
+        if use_gpu_samp:
+            vocab_n = int(logits.shape[-1])
+            _, has_pp, _topk_dist, _pick, _mark_seen, _argmax_seen = self._build_gpu_sampler_helpers(
+                vocab_n, temperature, top_p, max(1, top_k), presence_penalty
+            )
+            seen_m = mx.zeros((vocab_n,), dtype=mx.float32) if has_pp else None
+
+            def _sample_on_gpu(lg_1d, sm):
+                if greedy:
+                    tk = _argmax_seen(lg_1d, sm)
                 else:
-                    qkvz = self.qmm(xr, lp["w_qkvz"])
-                    ab = mx.matmul(x.astype(mx.float16), lp["w_ab_T"])
-                    qr, kr, vr, dec, bet, z, xp = self._dn_prep_k(qkvz, ab, dn_c[di], lp["cw"], lp["dt_b"], lp["neg_exp_A"])
-                    dn_c[di] = xp[:, 1:4, :]
-                    S_n, ot = self._kern_dn1(
-                        inputs=[dn_S[di], qr[:, 0], kr[:, 0], vr[:, 0], dec[:, 0], bet[:, 0]],
-                        grid=(4 * 128, self.DN_VAL_HEADS, 1), threadgroup=(128, 1, 1),
-                        output_shapes=[(1, self.DN_VAL_HEADS, self.DN_HD, self.DN_HD), (1, self.DN_VAL_HEADS, self.DN_HD)],
-                        output_dtypes=[mx.float32, mx.float32],
-                    )
-                    dn_S[di] = S_n
-                    gated = self._dn_post_k(ot[:, None, :, :], z, lp["la_n"])
-                    y_a = self.qmm(self._rot64_only(gated, self.h64_mx), lp["wout"])
-                    di += 1
-                h = h + y_a
-                _, xfr = self._rms_rot64(h, lp["po_ln"], self.h64_mx)
-                h = h + self.wdown(self._swiglu_act(self.qmm(xfr, lp["w_gu"])), lp["wd"])
-            _, hlr = self._rms_rot64(h, self.final_ln, self.h64_mx)
-            logits = self.qmm(hlr[:, 0, :], self.lm_head_q)
-            mx.eval(logits)
+                    ids_k, pr_k = _topk_dist(lg_1d, sm)
+                    tk = _pick(ids_k, pr_k, mx.array(float(rng.random()), dtype=mx.float32))
+                return tk, _mark_seen(sm, tk)
+
+            def _step_graph(tok_mx, pos_i: int, sm, S_in, c_in):
+                fidx = h_base + pos_i
+                cp = cos_tbl[pos_i:pos_i + 1][None, None, :, :]
+                sp = sin_tbl[pos_i:pos_i + 1][None, None, :, :]
+                h = self.embed_lookup(tok_mx.reshape(1))[:, None, :]
+                S_out, c_out = [], []
+                fi = di = 0
+                for lp in self.layers:
+                    x, xr = self._rms_rot64(h, lp["in_ln"], self.h64_mx)
+                    if lp["is_full"]:
+                        q, k, v, ga = self._fullattn_qkv_prep(self.qmm(xr, lp["w_qkv"]), lp["qn"], lp["kn"], cp, sp)
+                        if kv_layers is not None:
+                            att = kv_layers[fi].attend_with_staged(q, k[0], v[0])
+                            kv_layers[fi].commit_tokens(k[0], v[0], 1)
+                        else:
+                            k_flat[fi][fidx] = k.reshape(-1, self.ATTN_HD)
+                            v_flat[fi][fidx] = v.reshape(-1, self.ATTN_HD)
+                            kv_k_v = k_flat[fi].reshape(1, self.N_KV_HEADS, max_seq, self.ATTN_HD)[:, :, :pos_i + 1, :]
+                            kv_v_v = v_flat[fi].reshape(1, self.N_KV_HEADS, max_seq, self.ATTN_HD)[:, :, :pos_i + 1, :]
+                            att = mx.fast.scaled_dot_product_attention(q, kv_k_v, kv_v_v, scale=self.ATTN_SCALE, mask=None)
+                        att = att.transpose(0, 2, 1, 3).reshape(1, 1, self.FULL_O_DIM) * ga
+                        y_a = self.qmm(self._rot64_only(att, self.h64_mx), lp["wo"])
+                        fi += 1
+                    else:
+                        qkvz = self.qmm(xr, lp["w_qkvz"])
+                        ab = mx.matmul(x.astype(mx.float16), lp["w_ab_T"])
+                        qr, kr, vr, dec, bet, z, xp = self._dn_prep_k(qkvz, ab, c_in[di], lp["cw"], lp["dt_b"], lp["neg_exp_A"])
+                        c_out.append(xp[:, 1:4, :])
+                        S_n, ot = self._kern_dn1(
+                            inputs=[S_in[di], qr[:, 0], kr[:, 0], vr[:, 0], dec[:, 0], bet[:, 0]],
+                            grid=(4 * 128, self.DN_VAL_HEADS, 1), threadgroup=(128, 1, 1),
+                            output_shapes=[(1, self.DN_VAL_HEADS, self.DN_HD, self.DN_HD), (1, self.DN_VAL_HEADS, self.DN_HD)],
+                            output_dtypes=[mx.float32, mx.float32],
+                        )
+                        S_out.append(S_n)
+                        gated = self._dn_post_k(ot[:, None, :, :], z, lp["la_n"])
+                        y_a = self.qmm(self._rot64_only(gated, self.h64_mx), lp["wout"])
+                        di += 1
+                    h = h + y_a
+                    _, xfr = self._rms_rot64(h, lp["po_ln"], self.h64_mx)
+                    h = h + self.wdown(self._swiglu_act(self.qmm(xfr, lp["w_gu"])), lp["wd"])
+                _, hlr = self._rms_rot64(h, self.final_ln, self.h64_mx)
+                lg_nxt = self.qmm(hlr[:, 0, :], self.lm_head_q)
+                nxt_mx, sm_nxt = _sample_on_gpu(lg_nxt[0], sm)
+                if kv_layers is None:
+                    ev = [nxt_mx, S_out, c_out, k_flat, v_flat]
+                else:
+                    ev = [nxt_mx, S_out, c_out]
+                if sm_nxt is not None:
+                    ev.append(sm_nxt)
+                mx.async_eval(*ev)
+                return nxt_mx, sm_nxt, S_out, c_out
+
+            tok_cur_mx, seen_m = _sample_on_gpu(logits[0], seen_m)
+            mx.eval(tok_cur_mx) if seen_m is None else mx.eval(tok_cur_mx, seen_m)
+            pend_tok = tok_cur_mx
+            for step in range(max_new_tokens):
+                can_pipe = (step + 1 < max_new_tokens) and (kv_layers is None)
+                if can_pipe:
+                    nxt_pend, seen_m, dn_S, dn_c = _step_graph(pend_tok, Tp + step, seen_m, dn_S, dn_c)
+                else:
+                    nxt_pend = None
+                nxt = int(pend_tok.item())
+                gen_ids.append(nxt)
+                if nxt in EOS_IDS or len(gen_ids) >= max_new_tokens:
+                    break
+                if nxt_pend is not None:
+                    pend_tok = nxt_pend
+                else:
+                    pend_tok, seen_m, dn_S, dn_c = _step_graph(pend_tok, Tp + step, seen_m, dn_S, dn_c)
+        else:
+            seen: set[int] = set()
+            for step in range(max_new_tokens):
+                nxt = sample_token_np(np.array(logits[0], dtype=np.float32), temperature, top_p, top_k, presence_penalty, seen, rng)
+                gen_ids.append(nxt)
+                seen.add(nxt)
+                if nxt in EOS_IDS or len(gen_ids) >= max_new_tokens:
+                    break
+                pos = Tp + step
+                fidx = h_base + pos
+                cp = cos_tbl[pos:pos + 1][None, None, :, :]
+                sp = sin_tbl[pos:pos + 1][None, None, :, :]
+                h = self.embed_lookup(mx.array([nxt], dtype=mx.int32))[:, None, :]
+                fi = di = 0
+                for lp in self.layers:
+                    x, xr = self._rms_rot64(h, lp["in_ln"], self.h64_mx)
+                    if lp["is_full"]:
+                        q, k, v, ga = self._fullattn_qkv_prep(self.qmm(xr, lp["w_qkv"]), lp["qn"], lp["kn"], cp, sp)
+                        if kv_layers is not None:
+                            att = kv_layers[fi].attend_with_staged(q, k[0], v[0])
+                            kv_layers[fi].commit_tokens(k[0], v[0], 1)
+                        else:
+                            k_flat[fi][fidx] = k.reshape(-1, self.ATTN_HD)
+                            v_flat[fi][fidx] = v.reshape(-1, self.ATTN_HD)
+                            kv_k_v = k_flat[fi].reshape(1, self.N_KV_HEADS, max_seq, self.ATTN_HD)[:, :, :pos + 1, :]
+                            kv_v_v = v_flat[fi].reshape(1, self.N_KV_HEADS, max_seq, self.ATTN_HD)[:, :, :pos + 1, :]
+                            att = mx.fast.scaled_dot_product_attention(q, kv_k_v, kv_v_v, scale=self.ATTN_SCALE, mask=None)
+                        att = att.transpose(0, 2, 1, 3).reshape(1, 1, self.FULL_O_DIM) * ga
+                        y_a = self.qmm(self._rot64_only(att, self.h64_mx), lp["wo"])
+                        fi += 1
+                    else:
+                        qkvz = self.qmm(xr, lp["w_qkvz"])
+                        ab = mx.matmul(x.astype(mx.float16), lp["w_ab_T"])
+                        qr, kr, vr, dec, bet, z, xp = self._dn_prep_k(qkvz, ab, dn_c[di], lp["cw"], lp["dt_b"], lp["neg_exp_A"])
+                        dn_c[di] = xp[:, 1:4, :]
+                        S_n, ot = self._kern_dn1(
+                            inputs=[dn_S[di], qr[:, 0], kr[:, 0], vr[:, 0], dec[:, 0], bet[:, 0]],
+                            grid=(4 * 128, self.DN_VAL_HEADS, 1), threadgroup=(128, 1, 1),
+                            output_shapes=[(1, self.DN_VAL_HEADS, self.DN_HD, self.DN_HD), (1, self.DN_VAL_HEADS, self.DN_HD)],
+                            output_dtypes=[mx.float32, mx.float32],
+                        )
+                        dn_S[di] = S_n
+                        gated = self._dn_post_k(ot[:, None, :, :], z, lp["la_n"])
+                        y_a = self.qmm(self._rot64_only(gated, self.h64_mx), lp["wout"])
+                        di += 1
+                    h = h + y_a
+                    _, xfr = self._rms_rot64(h, lp["po_ln"], self.h64_mx)
+                    h = h + self.wdown(self._swiglu_act(self.qmm(xfr, lp["w_gu"])), lp["wd"])
+                _, hlr = self._rms_rot64(h, self.final_ln, self.h64_mx)
+                logits = self.qmm(hlr[:, 0, :], self.lm_head_q)
+                mx.eval(logits)
         dec_s = time.perf_counter() - t_dec
         kv_gib = (sum(k.nbytes() for k in kv_layers) / (1024**3)) if kv_layers is not None else (sum(int(k.nbytes) + int(v.nbytes) for k, v in zip(k_flat, v_flat)) / (1024**3))
         return {
@@ -1588,8 +1813,31 @@ class Cuckoo27BMetalEngine:
             mx.eval(lg_m0)
             ttft = time.perf_counter() - t0
 
-            q_ids, q_probs, q_map = sparse_dist_np(np.array(lg_m0, dtype=np.float32), temperature, top_p, top_k, presence_penalty, seen)
-            draft_tok = int(q_ids[0]) if greedy else int(q_ids[min(int(np.searchsorted(np.cumsum(q_probs), float(rng.random()), side="right")), len(q_ids) - 1)])
+            use_gpu_tkv = greedy or (temperature > 1e-7 and top_k > 0)
+            if use_gpu_tkv:
+                vocab_n = int(logits0.shape[-1])
+                _, has_pp, _topk_dist, _pick, _mark_seen, _argmax_seen = self._build_gpu_sampler_helpers(
+                    vocab_n, temperature, top_p, max(1, top_k), presence_penalty
+                )
+                seen_m = mx.zeros((vocab_n,), dtype=mx.float32) if has_pp else None
+                seen_m = _mark_seen(seen_m, mx.array(tok_cur, dtype=mx.int32))
+                eps_f32 = mx.array(1e-12, dtype=mx.float32)
+                zero_f32 = mx.array(0.0, dtype=mx.float32)
+                one_f32 = mx.array(1.0, dtype=mx.float32)
+                if greedy:
+                    draft_mx = _argmax_seen(lg_m0, seen_m)
+                    mx.eval(draft_mx) if seen_m is None else mx.eval(draft_mx, seen_m)
+                    draft_tok = int(draft_mx.item())
+                    q_ids_mx = q_probs_mx = None
+                else:
+                    q_ids_mx, q_probs_mx = _topk_dist(lg_m0, seen_m)
+                    draft_mx = _pick(q_ids_mx, q_probs_mx, mx.array(float(rng.random()), dtype=mx.float32))
+                    ev0 = [draft_mx, q_ids_mx, q_probs_mx] + ([seen_m] if seen_m is not None else [])
+                    mx.eval(*ev0)
+                    draft_tok = int(draft_mx.item())
+            else:
+                q_ids, q_probs, q_map = sparse_dist_np(np.array(lg_m0, dtype=np.float32), temperature, top_p, top_k, presence_penalty, seen)
+                draft_tok = int(q_ids[0]) if greedy else int(q_ids[min(int(np.searchsorted(np.cumsum(q_probs), float(rng.random()), side="right")), len(q_ids) - 1)])
             pos = Tp
             t_dec = time.perf_counter()
             last_p = t_dec
@@ -1634,54 +1882,119 @@ class Cuckoo27BMetalEngine:
 
                 _, hlr = self._rms_rot64(h_s, self.final_ln, self.h64_mx)
                 lg2 = self.qmm(hlr[0], self.lm_head_q)
-                mx.eval(lg2)
-                lg2_np = np.array(lg2, dtype=np.float32)
 
                 n_steps += 1
                 n_drafted += 1
-                p_ids, p_probs, p_map = sparse_dist_np(lg2_np[0], temperature, top_p, top_k, presence_penalty, seen)
-                if greedy:
-                    accepted = (int(p_ids[0]) == draft_tok)
+                if use_gpu_tkv:
+                    # Zero-copy GPU verification & sampling (reads 12 bytes instead of 2 MB logits!)
+                    d_mx = mx.array(draft_tok, dtype=mx.int32)
+                    if greedy:
+                        t0_mx = _argmax_seen(lg2[0], seen_m)
+                        acc_mx = (t0_mx == d_mx)
+                        sm_after_d = _mark_seen(seen_m, d_mx)
+                        t_bon_mx = _argmax_seen(lg2[1], sm_after_d)
+                        sm_acc = _mark_seen(sm_after_d, t_bon_mx)
+                        sm_rej = _mark_seen(seen_m, t0_mx)
+                        seen_m = mx.where(acc_mx, sm_acc, sm_rej) if seen_m is not None else None
+                        meta_tkv = mx.stack([acc_mx.astype(mx.int32), t0_mx, t_bon_mx], axis=0)
+                    else:
+                        u_acc = mx.array(float(rng.random()), dtype=mx.float32)
+                        u_bon = mx.array(float(rng.random()), dtype=mx.float32)
+                        u_res = mx.array(float(rng.random()), dtype=mx.float32)
+                        p_ids, p_probs = _topk_dist(lg2[0], seen_m)
+                        p_d = mx.sum(mx.where(p_ids == d_mx, p_probs, zero_f32))
+                        q_d = mx.sum(mx.where(q_ids_mx == d_mx, q_probs_mx, zero_f32))
+                        acc_prob = mx.minimum(one_f32, p_d / mx.maximum(q_d, eps_f32))
+                        acc_mx = (q_d > zero_f32) & (u_acc < acc_prob)
+                        sm_after_d = _mark_seen(seen_m, d_mx)
+                        b_ids, b_probs = _topk_dist(lg2[1], sm_after_d)
+                        t_bon_mx = _pick(b_ids, b_probs, u_bon)
+                        eq_pq = (p_ids[:, None] == q_ids_mx[None, :])
+                        q_for_p = mx.sum(mx.where(eq_pq, q_probs_mx[None, :], zero_f32), axis=1)
+                        res = mx.maximum(p_probs - q_for_p, zero_f32)
+                        rs = mx.sum(res)
+                        res_p = mx.where(rs > eps_f32, res / mx.maximum(rs, eps_f32), p_probs)
+                        t_ver_mx = _pick(p_ids, res_p, u_res)
+                        sm_acc = _mark_seen(sm_after_d, t_bon_mx)
+                        sm_rej = _mark_seen(seen_m, t_ver_mx)
+                        seen_m = mx.where(acc_mx, sm_acc, sm_rej) if seen_m is not None else None
+                        meta_tkv = mx.stack([acc_mx.astype(mx.int32), t_ver_mx, t_bon_mx], axis=0)
+                    ev_v = [meta_tkv] + ([seen_m] if seen_m is not None else [])
+                    mx.eval(*ev_v)
+                    acc_v, t_ver_v, t_bon_v = meta_tkv.tolist()
+                    if acc_v:
+                        n_accepted += 1
+                        dn_S, dn_c = S2_l, c2_l
+                        for fi_i in range(n_full):
+                            kv_layers[fi_i].commit_tokens(st_k[fi_i], st_v[fi_i], 2)
+                        gen_ids.append(draft_tok); seen.add(draft_tok)
+                        if draft_tok in EOS_IDS or len(gen_ids) >= max_new_tokens:
+                            break
+                        gen_ids.append(t_bon_v); seen.add(t_bon_v)
+                        if t_bon_v in EOS_IDS or len(gen_ids) >= max_new_tokens:
+                            break
+                        lg_m = self._mtp_forward_tiered(mx.array([draft_tok, t_bon_v], dtype=mx.int32), h_s, pos, mtp_kv, cos_tbl, sin_tbl)
+                        tok_cur = t_bon_v
+                        pos += 2
+                    else:
+                        dn_S, dn_c = S1_l, c1_l
+                        for fi_i in range(n_full):
+                            kv_layers[fi_i].commit_tokens(st_k[fi_i], st_v[fi_i], 1)
+                        gen_ids.append(t_ver_v); seen.add(t_ver_v)
+                        if t_ver_v in EOS_IDS or len(gen_ids) >= max_new_tokens:
+                            break
+                        lg_m = self._mtp_forward_tiered(mx.array([t_ver_v], dtype=mx.int32), h_s[:, 0:1, :], pos, mtp_kv, cos_tbl, sin_tbl)
+                        tok_cur = t_ver_v
+                        pos += 1
+                    if greedy:
+                        draft_mx = _argmax_seen(lg_m, seen_m)
+                        mx.eval(draft_mx)
+                        draft_tok = int(draft_mx.item())
+                    else:
+                        q_ids_mx, q_probs_mx = _topk_dist(lg_m, seen_m)
+                        draft_mx = _pick(q_ids_mx, q_probs_mx, mx.array(float(rng.random()), dtype=mx.float32))
+                        mx.eval(draft_mx, q_ids_mx, q_probs_mx)
+                        draft_tok = int(draft_mx.item())
                 else:
+                    mx.eval(lg2)
+                    lg2_np = np.array(lg2, dtype=np.float32)
+                    p_ids, p_probs, p_map = sparse_dist_np(lg2_np[0], temperature, top_p, top_k, presence_penalty, seen)
                     p_d = p_map.get(draft_tok, 0.0)
                     q_d = q_map.get(draft_tok, 1e-12)
                     accepted = (float(rng.random()) < min(1.0, p_d / max(q_d, 1e-12)))
 
-                if accepted:
-                    n_accepted += 1
-                    dn_S, dn_c = S2_l, c2_l
-                    for fi_i in range(n_full):
-                        kv_layers[fi_i].commit_tokens(st_k[fi_i], st_v[fi_i], 2)
-                    gen_ids.append(draft_tok); seen.add(draft_tok)
-                    if draft_tok in EOS_IDS or len(gen_ids) >= max_new_tokens:
-                        break
-                    t_bonus = sample_token_np(lg2_np[1], temperature, top_p, top_k, presence_penalty, seen, rng)
-                    gen_ids.append(t_bonus); seen.add(t_bonus)
-                    if t_bonus in EOS_IDS or len(gen_ids) >= max_new_tokens:
-                        break
-                    lg_m = self._mtp_forward_tiered(mx.array([draft_tok, t_bonus], dtype=mx.int32), h_s, pos, mtp_kv, cos_tbl, sin_tbl)
-                    tok_cur = t_bonus
-                    pos += 2
-                else:
-                    dn_S, dn_c = S1_l, c1_l
-                    for fi_i in range(n_full):
-                        kv_layers[fi_i].commit_tokens(st_k[fi_i], st_v[fi_i], 1)
-                    if greedy:
-                        t_ver = int(p_ids[0])
+                    if accepted:
+                        n_accepted += 1
+                        dn_S, dn_c = S2_l, c2_l
+                        for fi_i in range(n_full):
+                            kv_layers[fi_i].commit_tokens(st_k[fi_i], st_v[fi_i], 2)
+                        gen_ids.append(draft_tok); seen.add(draft_tok)
+                        if draft_tok in EOS_IDS or len(gen_ids) >= max_new_tokens:
+                            break
+                        t_bonus = sample_token_np(lg2_np[1], temperature, top_p, top_k, presence_penalty, seen, rng)
+                        gen_ids.append(t_bonus); seen.add(t_bonus)
+                        if t_bonus in EOS_IDS or len(gen_ids) >= max_new_tokens:
+                            break
+                        lg_m = self._mtp_forward_tiered(mx.array([draft_tok, t_bonus], dtype=mx.int32), h_s, pos, mtp_kv, cos_tbl, sin_tbl)
+                        tok_cur = t_bonus
+                        pos += 2
                     else:
+                        dn_S, dn_c = S1_l, c1_l
+                        for fi_i in range(n_full):
+                            kv_layers[fi_i].commit_tokens(st_k[fi_i], st_v[fi_i], 1)
                         res = np.array([max(0.0, float(pr) - q_map.get(int(idx), 0.0)) for idx, pr in zip(p_ids, p_probs)], dtype=np.float64)
                         rs = float(res.sum())
                         res = (res / rs) if rs > 1e-12 else p_probs
                         t_ver = int(p_ids[min(int(np.searchsorted(np.cumsum(res), float(rng.random()), side="right")), len(p_ids) - 1)])
-                    gen_ids.append(t_ver); seen.add(t_ver)
-                    if t_ver in EOS_IDS or len(gen_ids) >= max_new_tokens:
-                        break
-                    lg_m = self._mtp_forward_tiered(mx.array([t_ver], dtype=mx.int32), h_s[:, 0:1, :], pos, mtp_kv, cos_tbl, sin_tbl)
-                    tok_cur = t_ver
-                    pos += 1
-                mx.eval(lg_m)
-                q_ids, q_probs, q_map = sparse_dist_np(np.array(lg_m, dtype=np.float32), temperature, top_p, top_k, presence_penalty, seen)
-                draft_tok = int(q_ids[0]) if greedy else int(q_ids[min(int(np.searchsorted(np.cumsum(q_probs), float(rng.random()), side="right")), len(q_ids) - 1)])
+                        gen_ids.append(t_ver); seen.add(t_ver)
+                        if t_ver in EOS_IDS or len(gen_ids) >= max_new_tokens:
+                            break
+                        lg_m = self._mtp_forward_tiered(mx.array([t_ver], dtype=mx.int32), h_s[:, 0:1, :], pos, mtp_kv, cos_tbl, sin_tbl)
+                        tok_cur = t_ver
+                        pos += 1
+                    mx.eval(lg_m)
+                    q_ids, q_probs, q_map = sparse_dist_np(np.array(lg_m, dtype=np.float32), temperature, top_p, top_k, presence_penalty, seen)
+                    draft_tok = int(q_ids[min(int(np.searchsorted(np.cumsum(q_probs), float(rng.random()), side="right")), len(q_ids) - 1)])
                 now_p = time.perf_counter()
                 if now_p - last_p >= 45.0:
                     inst_tps = (len(gen_ids) - last_g) / max(now_p - last_p, 1e-6)
@@ -1872,8 +2185,179 @@ class Cuckoo27BMetalEngine:
                 else:
                     step_sub += 1
                     pend_meta, tok_pair, pos_mx, dn_S, dn_c = _submit_greedy(step_sub, tok_pair, pos_mx, dn_S, dn_c)
+        elif temperature > 1e-7 and top_k > 0:
+            # ZERO-MID-SYNC FUSED PIPELINED STOCHASTIC GRAPH (Leviathan-Chen exact GPU sampling + MTP in 1 mx.async_eval!)
+            vocab_n = int(logits0.shape[-1])
+            _, has_pp, _topk_dist, _pick, _mark_seen, _ = self._build_gpu_sampler_helpers(
+                vocab_n, temperature, top_p, top_k, presence_penalty
+            )
+            seen_m = mx.zeros((vocab_n,), dtype=mx.float32) if has_pp else None
+            seen_m = _mark_seen(seen_m, mx.array(tok_cur, dtype=mx.int32))
+            eps_f32 = mx.array(1e-12, dtype=mx.float32)
+            zero_f32 = mx.array(0.0, dtype=mx.float32)
+            one_f32 = mx.array(1.0, dtype=mx.float32)
+
+            q_ids_mx, q_probs_mx = _topk_dist(lg_m0, seen_m)
+            d0_mx = _pick(q_ids_mx, q_probs_mx, mx.array(float(rng.random()), dtype=mx.float32)).reshape(1)
+            tok_pair = mx.concatenate([mx.array([tok_cur], dtype=mx.int32), d0_mx], axis=0)
+            pos_mx = mx.array([Tp], dtype=mx.int32)
+            ev_init = [tok_pair, pos_mx, q_ids_mx, q_probs_mx] + ([seen_m] if seen_m is not None else [])
+            mx.eval(*ev_init)
+
+            def _submit_stoch(step_num: int, tok_p, pos_m, S_in, c_in, q_ids_in, q_pr_in, sm_in):
+                u4 = rng.random(size=4)
+                u_acc = mx.array(float(u4[0]), dtype=mx.float32)
+                u_bon = mx.array(float(u4[1]), dtype=mx.float32)
+                u_res = mx.array(float(u4[2]), dtype=mx.float32)
+                u_dr  = mx.array(float(u4[3]), dtype=mx.float32)
+
+                tot_kv = min(max_seq, Tp + 2 * step_num + 2)
+                idx2 = pos_m + ar2
+                fidx = (h_base + idx2[None, :]).reshape(-1)
+                cp = cos_tbl[idx2][None, None, :, :]
+                sp = sin_tbl[idx2][None, None, :, :]
+                mk = mx.where(ar_seq[:, :tot_kv] <= idx2[:, None], zero_f16, ninf_f16)[None, None, :, :]
+                h_s = self.embed_lookup(tok_p)[None, :, :]
+                S1_l, c1_l, S2_l, c2_l = [], [], [], []
+                fi = di = 0
+                for lp in self.layers:
+                    x, xr = self._rms_rot64(h_s, lp["in_ln"], self.h64_mx)
+                    if lp["is_full"]:
+                        q, k, v, ga = self._fullattn_qkv_prep(self.qmm(xr, lp["w_qkv"]), lp["qn"], lp["kn"], cp, sp)
+                        k_flat[fi][fidx] = k.reshape(-1, self.ATTN_HD)
+                        v_flat[fi][fidx] = v.reshape(-1, self.ATTN_HD)
+                        kv_k_v = k_flat[fi].reshape(1, self.N_KV_HEADS, max_seq, self.ATTN_HD)[:, :, :tot_kv, :]
+                        kv_v_v = v_flat[fi].reshape(1, self.N_KV_HEADS, max_seq, self.ATTN_HD)[:, :, :tot_kv, :]
+                        att = mx.fast.scaled_dot_product_attention(q, kv_k_v, kv_v_v, scale=self.ATTN_SCALE, mask=mk)
+                        att = att.transpose(0, 2, 1, 3).reshape(1, 2, self.FULL_O_DIM) * ga
+                        y_a = self.qmm(self._rot64_only(att, self.h64_mx), lp["wo"])
+                        fi += 1
+                    else:
+                        qkvz = self.qmm(xr, lp["w_qkvz"])
+                        ab = mx.matmul(x.astype(mx.float16), lp["w_ab_T"])
+                        qr, kr, vr, dec, bet, z, xp = self._dn_prep_k(qkvz, ab, c_in[di], lp["cw"], lp["dt_b"], lp["neg_exp_A"])
+                        S_st, ot = self._kern_dn2(
+                            inputs=[S_in[di], qr, kr, vr, dec, bet],
+                            grid=(4 * 128, self.DN_VAL_HEADS, 1), threadgroup=(128, 1, 1),
+                            output_shapes=[(2, 1, self.DN_VAL_HEADS, self.DN_HD, self.DN_HD), (1, 2, self.DN_VAL_HEADS, self.DN_HD)],
+                            output_dtypes=[mx.float32, mx.float32],
+                        )
+                        S1_l.append(S_st[0]); c1_l.append(xp[:, 1:4, :])
+                        S2_l.append(S_st[1]); c2_l.append(xp[:, 2:5, :])
+                        gated = self._dn_post_k(ot, z, lp["la_n"])
+                        y_a = self.qmm(self._rot64_only(gated, self.h64_mx), lp["wout"])
+                        di += 1
+                    h_s = h_s + y_a
+                    _, xfr = self._rms_rot64(h_s, lp["po_ln"], self.h64_mx)
+                    h_s = h_s + self.wdown(self._swiglu_act(self.qmm(xfr, lp["w_gu"])), lp["wd"])
+
+                _, hlr = self._rms_rot64(h_s, self.final_ln, self.h64_mx)
+                lg2 = self.qmm(hlr[0], self.lm_head_q)
+                draft_prev = tok_p[1]
+
+                # Exact GPU Leviathan-Chen speculative verification + residual & bonus sampling
+                p_ids, p_probs = _topk_dist(lg2[0], sm_in)
+                p_d = mx.sum(mx.where(p_ids == draft_prev, p_probs, zero_f32))
+                q_d = mx.sum(mx.where(q_ids_in == draft_prev, q_pr_in, zero_f32))
+                acc_prob = mx.minimum(one_f32, p_d / mx.maximum(q_d, eps_f32))
+                acc_mx = (q_d > zero_f32) & (u_acc < acc_prob)
+
+                sm_after_d = _mark_seen(sm_in, draft_prev)
+                b_ids, b_probs = _topk_dist(lg2[1], sm_after_d)
+                t_bon = _pick(b_ids, b_probs, u_bon)
+
+                eq_pq = (p_ids[:, None] == q_ids_in[None, :])
+                q_for_p = mx.sum(mx.where(eq_pq, q_pr_in[None, :], zero_f32), axis=1)
+                res = mx.maximum(p_probs - q_for_p, zero_f32)
+                rs = mx.sum(res)
+                res_p = mx.where(rs > eps_f32, res / mx.maximum(rs, eps_f32), p_probs)
+                t_ver = _pick(p_ids, res_p, u_res)
+
+                sm_acc = _mark_seen(sm_after_d, t_bon)
+                sm_rej = _mark_seen(sm_in, t_ver)
+                sm_nxt = mx.where(acc_mx, sm_acc, sm_rej) if sm_in is not None else None
+
+                S_nxt = [mx.where(acc_mx, S2_l[i], S1_l[i]) for i in range(n_gdn)]
+                c_nxt = [mx.where(acc_mx, c2_l[i], c1_l[i]) for i in range(n_gdn)]
+
+                # Causal 2-token MTP fused inside SAME Metal graph!
+                tok_m0 = mx.where(acc_mx, draft_prev, t_ver)
+                mtp_in_toks = mx.stack([tok_m0, t_bon], axis=0)
+                emb_m = self.embed_lookup(mtp_in_toks)[None, :, :]
+                _, er = self._rms_rot64(emb_m, mp["pre_e"], self.h64_mx)
+                _, hr = self._rms_rot64(h_s, mp["pre_h"], self.h64_mx)
+                fc_in = mx.concatenate([er, hr], axis=-1) if self.mtp_emb_first else mx.concatenate([hr, er], axis=-1)
+                u = self.qmm(fc_in, mp["fc"])
+                _, xmr = self._rms_rot64(u, mp["in_ln"], self.h64_mx)
+                idx2_m = idx2 + rope_off
+                mq, mk_m, mv_m, mgs = self._fullattn_qkv_prep(self.qmm(xmr, mp["w_qkv"]), mp["qn"], mp["kn"], cos_tbl[idx2_m][None, None, :, :], sin_tbl[idx2_m][None, None, :, :])
+                mtp_k_flat[fidx] = mk_m.reshape(-1, self.ATTN_HD)
+                mtp_v_flat[fidx] = mv_m.reshape(-1, self.ATTN_HD)
+                mk_v = mtp_k_flat.reshape(1, self.N_KV_HEADS, max_seq, self.ATTN_HD)[:, :, :tot_kv, :]
+                mv_v = mtp_v_flat.reshape(1, self.N_KV_HEADS, max_seq, self.ATTN_HD)[:, :, :tot_kv, :]
+                matt = mx.fast.scaled_dot_product_attention(mq, mk_v, mv_v, scale=self.ATTN_SCALE, mask=mk)
+                matt = matt.transpose(0, 2, 1, 3).reshape(1, 2, self.FULL_O_DIM) * mgs
+                u = u + self.qmm(self._rot64_only(matt, self.h64_mx), mp["wo"])
+                _, xmfr = self._rms_rot64(u, mp["po_ln"], self.h64_mx)
+                u = u + self.wdown(self._swiglu_act(self.qmm(xmfr, mp["w_gu"])), mp["wd"])
+                u_pick = mx.where(acc_mx, u[:, 1:2, :], u[:, 0:1, :])
+                _, mlr = self._rms_rot64(u_pick, mp["norm"], self.h64_mx)
+                q_ids_nxt, q_pr_nxt = _topk_dist(self.qmm(mlr[:, 0, :], self.lm_head_q), sm_nxt)
+                nxt_draft = _pick(q_ids_nxt, q_pr_nxt, u_dr).reshape(1)
+                nxt_cur = mx.where(acc_mx, t_bon, t_ver).reshape(1)
+                tok_p_nxt = mx.concatenate([nxt_cur, nxt_draft], axis=0)
+                pos_nxt = pos_m + mx.where(acc_mx, two_i32, one_i32)
+                meta_o = mx.stack([tok_m0, t_bon, draft_prev, acc_mx.astype(mx.int32)], axis=0)
+                ev_o = [meta_o, tok_p_nxt, pos_nxt, q_ids_nxt, q_pr_nxt, S_nxt, c_nxt, k_flat, v_flat, mtp_k_flat, mtp_v_flat]
+                if sm_nxt is not None:
+                    ev_o.append(sm_nxt)
+                mx.async_eval(*ev_o)
+                return meta_o, tok_p_nxt, pos_nxt, q_ids_nxt, q_pr_nxt, S_nxt, c_nxt, sm_nxt
+
+            step_sub = 1
+            pend_meta, tok_pair, pos_mx, q_ids_mx, q_probs_mx, dn_S, dn_c, seen_m = _submit_stoch(
+                step_sub, tok_pair, pos_mx, dn_S, dn_c, q_ids_mx, q_probs_mx, seen_m
+            )
+            while len(gen_ids) < max_new_tokens:
+                can_pipe = (len(gen_ids) + 2 < max_new_tokens)
+                if can_pipe:
+                    step_sub += 1
+                    nxt_meta, tok_pair, pos_mx, q_ids_mx, q_probs_mx, dn_S, dn_c, seen_m = _submit_stoch(
+                        step_sub, tok_pair, pos_mx, dn_S, dn_c, q_ids_mx, q_probs_mx, seen_m
+                    )
+                else:
+                    nxt_meta = None
+                t0_v, t1_v, dp_v, acc_v = pend_meta.tolist()
+                n_steps += 1
+                n_drafted += 1
+                if acc_v:
+                    n_accepted += 1
+                    gen_ids.append(t0_v); seen.add(t0_v)
+                    if t0_v in EOS_IDS or len(gen_ids) >= max_new_tokens:
+                        break
+                    gen_ids.append(t1_v); seen.add(t1_v)
+                    if t1_v in EOS_IDS or len(gen_ids) >= max_new_tokens:
+                        break
+                else:
+                    gen_ids.append(t0_v); seen.add(t0_v)
+                    if t0_v in EOS_IDS or len(gen_ids) >= max_new_tokens:
+                        break
+                now_p = time.perf_counter()
+                if now_p - last_p >= 45.0:
+                    inst_tps = (len(gen_ids) - last_g) / max(now_p - last_p, 1e-6)
+                    pk_g = mx.get_peak_memory() / (1024**3)
+                    print(f"    [MTP-PULSE {now_p-t_dec:5.0f}s] gen={len(gen_ids):5d} | closed={THINK_CLOSE_ID in seen} | inst={inst_tps:5.2f} tok/s | acc={100*n_accepted/max(n_drafted,1):4.1f}% | peak={pk_g:.2f}G", flush=True)
+                    last_p = now_p
+                    last_g = len(gen_ids)
+                if nxt_meta is not None:
+                    pend_meta = nxt_meta
+                else:
+                    step_sub += 1
+                    pend_meta, tok_pair, pos_mx, q_ids_mx, q_probs_mx, dn_S, dn_c, seen_m = _submit_stoch(
+                        step_sub, tok_pair, pos_mx, dn_S, dn_c, q_ids_mx, q_probs_mx, seen_m
+                    )
         else:
-            # Exact lossless speculative sampling (T > 0) with compiled flat-KV subgraphs
+            # Exact lossless speculative sampling fallback when top_k <= 0 (full-vocab sort)
             q_ids, q_probs, q_map = sparse_dist_np(np.array(lg_m0, dtype=np.float32), temperature, top_p, top_k, presence_penalty, seen)
             draft_tok = int(q_ids[min(int(np.searchsorted(np.cumsum(q_probs), float(rng.random()), side="right")), len(q_ids) - 1)])
             pos = Tp

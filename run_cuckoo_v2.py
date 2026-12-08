@@ -411,11 +411,17 @@ def run_julia_backend(args: argparse.Namespace) -> None:
 
 
 def run_mlx_backend(args: argparse.Namespace) -> None:
-    mlx_mod = _load_py_module(REPO_ROOT / "engine" / "metal_mlx" / "07_cuckoo_27b_metal_engine.py", "cuckoo27b_mlx")
+    mlx_dir = REPO_ROOT / "engine" / "metal_mlx"
+    mlx_mod = _load_py_module(mlx_dir / "07_cuckoo_27b_metal_engine.py", "cuckoo27b_mlx")
     mtp_path = args.mtp if (args.mtp is not None and args.mtp.exists()) else None
     if args.mtp is not None and mtp_path is None:
         print(f"[CLI] Note: MTP sidecar not found at {args.mtp}; running without MTP.", flush=True)
     eng = mlx_mod.Cuckoo27BMetalEngine(args.sph, args.tokenizer, mtp_path)
+    if not getattr(args, "no_turbo_v5", False):
+        turbo_v5_path = mlx_dir / "49_cuckoo_27b_metal_turbo_v5.py"
+        if turbo_v5_path.exists():
+            turbo_v5_mod = _load_py_module(turbo_v5_path, "cuckoo27b_mlx_turbo_v5")
+            turbo_v5_mod.patch_metal_engine_turbo_v5(eng)
 
     def _run_one(prompt_str: str, is_raw: bool) -> dict[str, Any]:
         fn = eng.generate_speculative_k1 if mtp_path is not None else eng.generate_single
@@ -665,6 +671,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--kv-mode", choices=["k4v4_s63", "k8v4_s63", "dense"], default="k4v4_s63")
     ap.add_argument("--draft-k", type=int, default=2, choices=[1, 2, 3], help="MTP speculative draft steps")
     ap.add_argument("--no-cat0", action="store_true", help="Disable CAT(0) v2 sparse indexing (Julia)")
+    ap.add_argument("--no-turbo-v5", action="store_true", help="Disable Turbo v5 SWZ8/SWZ32 Metal kernel patch (MLX)")
     ap.add_argument("--T", type=float, default=1.0, help="Sampling temperature (official Qwen3.8 passport: 1.0)")
     ap.add_argument("--top-p", type=float, default=0.95)
     ap.add_argument("--top-k", type=int, default=20)
