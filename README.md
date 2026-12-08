@@ -1,11 +1,11 @@
 # Cuckoo v2 (Qwen/Qwen3.8-27B)
 
-[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Weights-FFD21E?logo=huggingface&logoColor=000)](https://huggingface.co/Nondual-Observer/Qwen3.8-27B-DOT-Cuckoo-v2) [![Zenodo Compression](https://zenodo.org/badge/DOI/10.5281/zenodo.24958500.svg)](https://doi.org/10.5281/zenodo.24958500) [![Zenodo CAT(0)](https://zenodo.org/badge/DOI/10.5281/zenodo.24958502.svg)](https://doi.org/10.5281/zenodo.24958502) [![License](https://img.shields.io/badge/License-Non--Commercial%20Research%20v1.0-orange.svg)](LICENSE)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Weights-FFD21E?logo=huggingface&logoColor=000)](https://huggingface.co/Nondual-Observer/Qwen3.8-27B-DOT-Cuckoo-v2) [![Zenodo Compression](https://zenodo.org/badge/DOI/10.5281/zenodo.24959653.svg)](https://doi.org/10.5281/zenodo.24959653) [![Zenodo CAT(0)](https://zenodo.org/badge/DOI/10.5281/zenodo.24959721.svg)](https://doi.org/10.5281/zenodo.24959721) [![License](https://img.shields.io/badge/License-Non--Commercial%20Research%20v1.0-orange.svg)](LICENSE)
 
 **[Russian README](README_RU.md)** · **[Article (EN)](article/ARTICLE_EN.md)** · **[Compression & SGNE-49 (EN)](article/COMPRESSION_EN.md)** · **[Inference & CAT(0) (EN)](article/INFERENCE_AND_CAT0_EN.md)** · **[Статья (RU)](article/ARTICLE_RU.md)** · **[`.sph` Spec](docs/SPH_V35_V40_READER_SPEC.md)** · **[Datasets & Licenses](DATASETS_AND_LICENSES.md)**
 
 > **Author:** Igor M. Zhuk ([ORCID 0009-0003-1670-8388](https://orcid.org/0009-0003-1670-8388)) · **Base model:** [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) (Apache-2.0)  
-> **Weights:** [Hugging Face](https://huggingface.co/Nondual-Observer/Qwen3.8-27B-DOT-Cuckoo-v2) · **Release Preprints (Zenodo):** [Weight & KV Compression: 10.5281/zenodo.24958500](https://doi.org/10.5281/zenodo.24958500) · [CAT(0) Index & Prefill: 10.5281/zenodo.24958502](https://doi.org/10.5281/zenodo.24958502)  
+> **Weights:** [Hugging Face](https://huggingface.co/Nondual-Observer/Qwen3.8-27B-DOT-Cuckoo-v2) · **Release Preprints (Zenodo):** [Weight & KV Compression: 10.5281/zenodo.24959653](https://doi.org/10.5281/zenodo.24959653) · [CAT(0) Index & Prefill: 10.5281/zenodo.24959721](https://doi.org/10.5281/zenodo.24959721)  
 > **Theory (DOT):** [Part I: 2612.00140v1](https://hexagonmath.org/abs/2612.00140v1) · [Part II: 2612.00141v1](https://hexagonmath.org/abs/2612.00141v1) · [DOI: 10.5281/zenodo.23481643](https://doi.org/10.5281/zenodo.23481643)  
 > **Prior releases:** [Cuckoo v1 (Qwen3.5-9B)](https://github.com/Nondual-Observer/cuckoo-v1) ([DOI: 10.5281/zenodo.24706353](https://doi.org/10.5281/zenodo.24706353)) · SGNE-CC ([v1](https://doi.org/10.5281/zenodo.24235218) · [v2](https://doi.org/10.5281/zenodo.24398165))  
 > **License:** Cuckoo Non-Commercial Research License v1.0 ([`LICENSE`](LICENSE)). **No patent license is granted for commercial use.**  
@@ -13,11 +13,11 @@
 
 Cuckoo v2 implements second-generation spherical 4-bit compression of the Qwen3.8-27B text core without fine-tuning or external calibration corpora: 4-bit weights (14.79 GiB), a 4-bit spherical KV-cache (3.67x smaller than FP16), two-pole hyperbolic CAT(0) v2 indexing, 49 localized SGNE-49 upper-layer rotations, and an 8-bit MTP accelerator (417.8 MiB). Full architectural details are documented in the [Main Release Article](article/ARTICLE_EN.md), [Spherical Compression & SGNE-49](article/COMPRESSION_EN.md), and [Inference, CAT(0) v2 & MTP](article/INFERENCE_AND_CAT0_EN.md).
 
-![Cuckoo v2 Model Specifications (EN)](cards/card_cuckoo_v2_01_specs_3way_en.png)
+![Model Specifications: 16-bit, Bonsai 2.5, and Cuckoo v2](cards/card_cuckoo_v2_01_specs_3way_en.png)
 
-- **Memory and speed on Apple M1 Max (32 GB, 3-run average):** at 128K, Cuckoo v2 uses 18.0 GiB at 94 tok/s prefill and 22.4 tok/s decode (4.3x faster than Bonsai 2.5 at 5.2 tok/s; decode slows roughly 7x less across 0.5K..128K); full 256K fits inside 20.4 GiB at 93 tok/s prefill and 15.7 tok/s decode without swap collapse (vs. 0.01 tok/s on Bonsai 2.5); multi-needle retrieval passes 5/5 at 65K and 229K.
+- **Memory and speed on Apple M1 Max (32 GB, 3-run average):** at 128K, Cuckoo v2 uses 18.0 GiB at 94 tok/s prefill and 22.4 tok/s decode (4.3x faster than Bonsai 2.5 at 5.2 tok/s; decode slows roughly 7x less across 0.5K..128K), and continues to run comfortably on 32 GB up to full 256K context (20.4 GiB), where Bonsai 2.5's 16-bit KV-cache no longer fits in RAM; multi-needle retrieval passes 5/5 at 65K and 229K.
 
-![Speed vs Context up to 256K on Apple M1 Max (EN)](cards/graph_cuckoo_v2_vs_bonsai_ctx_speed_en.png)
+![Speed vs Context up to 128K on Apple M1 Max (EN)](cards/graph_cuckoo_v2_vs_bonsai_ctx_speed_en.png)
 
 - **Quality and response length:** KLD vs. 16-bit is 0.0067 (Top-1 97.2%, 37% closer to 16-bit than calibrated 4-bit `UD-Q4_K_S`); accuracy parity within ±1 pp against 16-bit and post-trained 2-bit Bonsai 2.5 across 600 paired tasks while generating roughly 23% shorter responses (-13%..-31%); genuine pre-`</think>` loops across 773 tasks: 2/773 (0.26%).
 
@@ -37,7 +37,7 @@ Cuckoo v2 implements second-generation spherical 4-bit compression of the Qwen3.
 
 ## Practical Takeaway on a 32 GB MacBook
 
-On a standard 32 GB Apple MacBook, the 16-bit Qwen3.8-27B baseline requires roughly 67 GiB at 256K and cannot run locally, while a 2-bit build with an uncompressed 16-bit KV-cache loses three quarters of its decode speed by 128K (5.2 tok/s) and collapses into disk swap at 256K (0.01 tok/s). By compressing both weights and the context cache alongside hyperbolic block indexing without fine-tuning, Cuckoo v2 lets the same MacBook load a large codebase or document bundle up to 128K..256K tokens and sustain interactive 22.4..15.7 tok/s generation inside 18.0..20.4 GiB without swap, matching 16-bit accuracy with roughly 23% shorter responses (for example, solving a 5-fact retrieval and arithmetic task over 65K tokens takes 12.1 min vs. 23.6 min on Bonsai 2.5).
+On a standard 32 GB Apple MacBook, the 16-bit Qwen3.8-27B baseline cannot fit in RAM, while a 2-bit build with an uncompressed 16-bit KV-cache loses three quarters of its decode speed by 128K (5.2 tok/s) and exceeds 32 GB beyond that. By compressing both weights and the context cache alongside hyperbolic block indexing without fine-tuning, Cuckoo v2 lets the same MacBook load a large codebase or document bundle at 64K..128K tokens and sustain interactive 22.5..22.4 tok/s generation inside 16.8..18.0 GiB (and run comfortably on 32 GB up to the full 256K window inside 20.4 GiB), matching 16-bit accuracy with roughly 23% shorter responses (for example, solving a 5-fact retrieval and arithmetic task over 65K tokens takes 12.1 min vs. 23.6 min on Bonsai 2.5).
 
 ## Weight Files
 
@@ -94,7 +94,7 @@ Add `--interactive` for multi-turn chat. Direct Julia NDJSON worker without Pyth
   title        = {Cuckoo v2: Data-Free 4-Bit Spherical Weight, RoPE-Split KV-Cache, and Hyperbolic CAT(0) Compression for Qwen3.8-27B},
   year         = {2026},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.24958500},
+  doi          = {10.5281/zenodo.24959653},
   url          = {https://github.com/Nondual-Observer/cuckoo-v2}
 }
 ```

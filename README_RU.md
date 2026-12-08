@@ -1,11 +1,11 @@
 # Cuckoo v2 (Qwen/Qwen3.8-27B)
 
-[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Weights-FFD21E?logo=huggingface&logoColor=000)](https://huggingface.co/Nondual-Observer/Qwen3.8-27B-DOT-Cuckoo-v2) [![Zenodo Compression](https://zenodo.org/badge/DOI/10.5281/zenodo.24958500.svg)](https://doi.org/10.5281/zenodo.24958500) [![Zenodo CAT(0)](https://zenodo.org/badge/DOI/10.5281/zenodo.24958502.svg)](https://doi.org/10.5281/zenodo.24958502) [![License](https://img.shields.io/badge/License-Non--Commercial%20Research%20v1.0-orange.svg)](LICENSE)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Weights-FFD21E?logo=huggingface&logoColor=000)](https://huggingface.co/Nondual-Observer/Qwen3.8-27B-DOT-Cuckoo-v2) [![Zenodo Compression](https://zenodo.org/badge/DOI/10.5281/zenodo.24959653.svg)](https://doi.org/10.5281/zenodo.24959653) [![Zenodo CAT(0)](https://zenodo.org/badge/DOI/10.5281/zenodo.24959721.svg)](https://doi.org/10.5281/zenodo.24959721) [![License](https://img.shields.io/badge/License-Non--Commercial%20Research%20v1.0-orange.svg)](LICENSE)
 
 **[English README](README.md)** · **[Статья (RU)](article/ARTICLE_RU.md)** · **[Сжатие и SGNE-49 (RU)](article/COMPRESSION_RU.md)** · **[Инференс и CAT(0) (RU)](article/INFERENCE_AND_CAT0_RU.md)** · **[Article (EN)](article/ARTICLE_EN.md)** · **[Спецификация `.sph`](docs/SPH_V35_V40_READER_SPEC.md)** · **[Датасеты и лицензии](DATASETS_AND_LICENSES.md)**
 
 > **Автор:** И. М. Жук ([ORCID 0009-0003-1670-8388](https://orcid.org/0009-0003-1670-8388)) · **Базовая модель:** [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) (Apache-2.0)  
-> **Веса:** [Hugging Face](https://huggingface.co/Nondual-Observer/Qwen3.8-27B-DOT-Cuckoo-v2) · **Препринты релиза (Zenodo):** [Сжатие весов и KV: 10.5281/zenodo.24958500](https://doi.org/10.5281/zenodo.24958500) · [Индекс CAT(0) и префилл: 10.5281/zenodo.24958502](https://doi.org/10.5281/zenodo.24958502)  
+> **Веса:** [Hugging Face](https://huggingface.co/Nondual-Observer/Qwen3.8-27B-DOT-Cuckoo-v2) · **Препринты релиза (Zenodo):** [Сжатие весов и KV: 10.5281/zenodo.24959653](https://doi.org/10.5281/zenodo.24959653) · [Индекс CAT(0) и префилл: 10.5281/zenodo.24959721](https://doi.org/10.5281/zenodo.24959721)  
 > **Теория (ТНР):** [Том I: 2612.00140v1](https://hexagonmath.org/abs/2612.00140v1) · [Том II: 2612.00141v1](https://hexagonmath.org/abs/2612.00141v1) · [DOI: 10.5281/zenodo.23481643](https://doi.org/10.5281/zenodo.23481643)  
 > **Предыдущие релизы:** [Cuckoo v1 (Qwen3.5-9B)](https://github.com/Nondual-Observer/cuckoo-v1) ([DOI: 10.5281/zenodo.24706353](https://doi.org/10.5281/zenodo.24706353)) · SGNE-CC ([v1](https://doi.org/10.5281/zenodo.24235218) · [v2](https://doi.org/10.5281/zenodo.24398165))  
 > **Лицензия:** Cuckoo Non-Commercial Research License v1.0 ([`LICENSE`](LICENSE)). **No patent license is granted for commercial use.**  
@@ -13,11 +13,11 @@
 
 Cuckoo v2 представляет второе поколение сферического 4-битного сжатия текстового ядра Qwen3.8-27B без дообучения и без внешних датасетов: 4-битные веса (14,79 ГиБ), 4-битный сферический KV-кэш (в 3,67 раза компактнее FP16), двухполюсный гиперболический индекс CAT(0) v2, 49 локальных поворотов SGNE-49 в верхних слоях и 8-битный ускоритель MTP (417,8 МиБ). Подробное описание опубликовано в [основной статье релиза](article/ARTICLE_RU.md), а также в технических статьях по [сферическому сжатию и SGNE-49](article/COMPRESSION_RU.md) и по [инференсу, CAT(0) v2 и MTP](article/INFERENCE_AND_CAT0_RU.md).
 
-![Спецификации моделей Cuckoo v2 (RU)](cards/card_cuckoo_v2_01_specs_3way_ru.png)
+![Спецификации моделей: 16-bit, Bonsai 2.5 и Cuckoo v2](cards/card_cuckoo_v2_01_specs_3way_ru.png)
 
-- **Память и скорость на Apple M1 Max (32 ГБ, среднее по 3 прогонам):** на 128K занимает 18,0 ГиБ при префилле 94 ток/с и декоде 22,4 ток/с (в 4,3 раза быстрее Bonsai 2.5 с 5,2 ток/с; просадка декода от 0,5K до 128K примерно в 7 раз слабее); полный контекст 256K умещается в 20,4 ГиБ при 93 ток/с префилла и 15,7 ток/с декода без своп-коллапса (против 0,01 ток/с у Bonsai 2.5); многоигольная проверка пройдена 5/5 на 65K и 229K.
+- **Память и скорость на Apple M1 Max (32 ГБ, среднее по 3 прогонам):** на 128K занимает 18,0 ГиБ при префилле 94 ток/с и декоде 22,4 ток/с (в 4,3 раза быстрее Bonsai 2.5 с 5,2 ток/с; просадка декода от 0,5K до 128K примерно в 7 раз слабее); кроме того, Cuckoo v2 комфортно работает на 32 ГБ и на полном контексте 256K (20,4 ГиБ), где Bonsai 2.5 с 16-битным кэшем уже не помещается в память; многоигольная проверка пройдена 5/5 на 65K и 229K.
 
-![Скорость от контекста до 256K на Apple M1 Max (RU)](cards/graph_cuckoo_v2_vs_bonsai_ctx_speed_ru.png)
+![Скорость от контекста до 128K на Apple M1 Max (RU)](cards/graph_cuckoo_v2_vs_bonsai_ctx_speed_ru.png)
 
 - **Качество и длина ответа:** KLD к 16-bit 0,0067 (Top-1 97,2%, на 37% ближе к оригиналу, чем калиброванная 4-битная `UD-Q4_K_S`); паритет по точности с 16-bit и 2-битной Bonsai 2.5 в пределах ±1 п.п. на 600 парных задачах при сокращении длины ответа примерно на 23% (-13%..-31%); реальные петли до `</think>` на 773 задачах: 2/773 (0,26%).
 
@@ -37,7 +37,7 @@ Cuckoo v2 представляет второе поколение сферич�
 
 ## Итог для локальной работы
 
-На обычном ноутбуке MacBook с 32 ГБ памяти исходная 16-битная модель на длинном окне 256K требует около 67 ГиБ и локально не помещается, а 2-битная сборка с несжатым 16-битным KV-кэшем теряет три четверти скорости уже к 128K (5,2 ток/с) и встаёт в своп на 256K (0,01 ток/с). В Cuckoo v2 без дообучения сжаты и веса, и сам контекстный кэш вместе с гиперболическим индексом: на том же MacBook можно загрузить крупную кодовую базу или пачку документов до 128K..256K токенов и работать интерактивно на скорости 22,4..15,7 ток/с в 18,0..20,4 ГиБ памяти без свопа, сохраняя точность уровня 16-bit при ответах почти на четверть короче (например, поиск и расчёт по пяти разбросанным фактам в тексте на 65K токенов занимает 12,1 мин вместо 23,6 мин у Bonsai 2.5).
+На обычном ноутбуке MacBook с 32 ГБ памяти исходная 16-битная модель не помещается в ОЗУ, а 2-битная сборка с несжатым 16-битным KV-кэшем теряет три четверти скорости декодирования уже к 128K (5,2 ток/с), а дальше перестаёт помещаться в 32 ГБ. В Cuckoo v2 без дообучения сжаты и веса, и сам контекстный кэш вместе с гиперболическим индексом: на том же MacBook можно загрузить крупную кодовую базу или пачку документов на 64K..128K токенов и работать интерактивно на скорости 22,5..22,4 ток/с в 16,8..18,0 ГиБ памяти (а при необходимости комфортно работать на 32 ГБ и вплоть до полного окна 256K в 20,4 ГиБ), сохраняя точность уровня 16-bit при ответах почти на четверть короче (например, поиск и расчёт по пяти разбросанным фактам в тексте на 65K токенов занимает 12,1 мин вместо 23,6 мин у Bonsai 2.5).
 
 ## Файлы весов
 
@@ -94,7 +94,7 @@ python3 run_cuckoo_v2.py --backend mlx --kv-mode k4v4_s63 \
   title        = {Cuckoo v2: Data-Free 4-Bit Spherical Weight, RoPE-Split KV-Cache, and Hyperbolic CAT(0) Compression for Qwen3.8-27B},
   year         = {2026},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.24958500},
+  doi          = {10.5281/zenodo.24959653},
   url          = {https://github.com/Nondual-Observer/cuckoo-v2}
 }
 ```

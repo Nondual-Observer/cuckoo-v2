@@ -7,7 +7,7 @@ authors:
     given-names: "Igor M."
     orcid: "https://orcid.org/0009-0003-1670-8388"
 version: "2.0.0"
-doi: "10.5281/zenodo.24958500"
+doi: "10.5281/zenodo.24959653"
 date-released: "2026-12-09"
 repository-code: "https://github.com/Nondual-Observer/cuckoo-v2"
 url: "https://huggingface.co/Nondual-Observer/Qwen3.8-27B-DOT-Cuckoo-v2"

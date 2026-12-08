@@ -49,20 +49,19 @@ Full compression math, ablations, and quantization comparisons are detailed in [
 
 On long documents, local memory and speed become bottlenecked by context-cache growth because most quantized builds compress only the weights and leave the KV-cache in 16 bits. Such models look light on short prompts, but at 64K..128K the cache rapidly fills RAM and slows decoding by several times, and near 256K on a 32 GB laptop forces the system into disk swap.
 
-Cuckoo v2 compresses both the weights and the context cache alongside a hyperbolic block index: prefill stays flat from 4K to 256K (95.7 to 93.1 tok/s, under 3% drop), and across the no-swap 0.5K..128K zone decoding slows roughly 7x less than Bonsai 2.5 (-10.8% vs. -75.1%), remaining interactive all the way to 256K inside 20.4 GiB without swap collapse.
+Cuckoo v2 compresses both the weights and the context cache alongside a hyperbolic block index: across the shared in-memory 0.5K..128K range, prefill stays flat around 94 tok/s and decoding slows roughly 7x less than Bonsai 2.5 (-10.8% vs. -75.1%). Furthermore, Cuckoo v2 continues to run comfortably on 32 GB up to the full 256K window (20.4 GiB), where Bonsai 2.5's 16-bit cache no longer fits in RAM.
 
-![Speed vs Context up to 256K on Apple M1 Max (EN)](../cards/graph_cuckoo_v2_vs_bonsai_ctx_speed_en.png)
+![Speed vs Context up to 128K on Apple M1 Max (EN)](../cards/graph_cuckoo_v2_vs_bonsai_ctx_speed_en.png)
 
-*Fig. 1. Prefill and decode speed from 0.5K to 256K on Apple M1 Max (32 GB, 3-run average): Cuckoo v2 keeps prefill flat to 256K and slows far more gradually on decode, whereas Bonsai 2.5 loses three quarters of its decode speed by 128K and collapses into swap at 256K.*
+*Fig. 1. In-memory prefill and decode speed from 0.5K to 128K on Apple M1 Max (32 GB, 3-run average): Cuckoo v2 holds both prefill and decode nearly flat, whereas Bonsai 2.5 loses three quarters of its decode speed by 128K.*
 
-A clean comparison occurs at **128K**, where both models still fit entirely in RAM without swap: Cuckoo v2 with the 8-bit MTP module uses **18.0 GiB**, sustains **94 tok/s** prefill, and decodes at **22.4 tok/s** median (17.9 tok/s on prose and 24.6 tok/s on math; only 10.8% below its 0.5K rate). At the same 128K depth, Bonsai 2.5 peaks at **19.0 GiB** during prefill (15.2 GiB active in decode), while its decode speed drops 75.1% to **5.2 tok/s** (**4.3x slower** than Cuckoo v2). At **256K**, Cuckoo v2 remains interactive at **15.7 tok/s** median (**93 tok/s** prefill, 20.4 GiB total), while Bonsai 2.5 collapses into swap at **0.01 tok/s** (roughly 70.5 s/token).
+A clean comparison occurs at **128K**, where both models fit entirely in RAM: Cuckoo v2 with the 8-bit MTP module uses **18.0 GiB**, sustains **94 tok/s** prefill, and decodes at **22.4 tok/s** median (17.9 tok/s on prose and 24.6 tok/s on math; only 10.8% below its 0.5K rate). At the same 128K depth, Bonsai 2.5 peaks at **19.0 GiB** during prefill (15.2 GiB active in decode), while its decode speed drops 75.1% to **5.2 tok/s** (**4.3x slower** than Cuckoo v2). At the full **256K** window, where Bonsai 2.5's 16-bit KV-cache exceeds 32 GB RAM, Cuckoo v2 stays comfortably in memory (**20.4 GiB**, **93 tok/s** prefill, **15.7 tok/s** decode).
 
 | Context | Cuckoo v2: Memory, GiB ↓ | Bonsai 2.5: Memory, GiB ↓ | Cuckoo v2: Decode (Prefill), tok/s ↑ | Bonsai 2.5: Decode (Prefill), tok/s ↑ |
 | :---: | ---: | ---: | :---: | :---: |
 | 4K | 15.7 | 7.5 *(8.6)* | **24.8** (96) | 19.5 (123) |
 | 64K | 16.8 | 11.2 *(13.5)* | **22.5** (94) | 10.1 (72) |
 | 128K | 18.0 | 15.2 *(19.0)* | **22.4** (94) | 5.2 (36) |
-| 256K | **20.4** *(no net swap growth)* | 23.2 *(30.0, swap)* | **15.7** (93) | 0.01 (3.5) |
 
 *Measurement setup: single Apple M1 Max (32 GB), batch size 1, 3-run average on an incompressible non-repeating token stream; Cuckoo v2 on the primary Pure Julia + Metal engine with MTP ([`audit_cuckoo2_julia_incompressible_256k.json`](../benchmarks/audit_cuckoo2_julia_incompressible_256k.json)), Bonsai 2.5 on MLX (2-bit, FP16 KV; peak prefill memory in parentheses, recorded in [`METRICS_CERTIFICATE.json`](../verification/METRICS_CERTIFICATE.json)). The 16-bit baseline requires roughly 67 GiB at 256K. On math prompts, Cuckoo v2 decode averages 27.2 tok/s at 4K, 24.6 tok/s at 128K, and 17.2 tok/s at 256K; Python + MLX (up to 19.8 tok/s) and NVIDIA CUDA/Triton (with batching) engines are also included.*
 
