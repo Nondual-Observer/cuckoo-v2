@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use Cuckoo v2 weights, engine, SPH v3.5/v4.0 codec, or benchmark results in academic research, please cite this release."
+message: "If you use Cuckoo v2 weights, engine, SPH v3.5/v4.0 codec, or benchmark results in academic research, please cite this release. Released under Cuckoo Non-Commercial Research License v1.0 (No patent license is granted for commercial use.)."
 type: software
 title: "Cuckoo v2 (Qwen3.8-27B): Non-Dyadic Paley-II Spherical Compression, RoPE-Split 4-Bit KV Cache, CAT(0) v2 Sparse Attention, and Zero-Unpack Metal/CUDA Execution"
 authors:
@@ -7,11 +7,9 @@ authors:
     given-names: "Igor M."
     orcid: "https://orcid.org/0009-0003-1670-8388"
 version: "2.0.0"
-doi: "10.5281/zenodo.24959653"
-date-released: "2026-12-09"
+date-released: "2026-12-08"
 repository-code: "https://github.com/Nondual-Observer/cuckoo-v2"
 url: "https://huggingface.co/Nondual-Observer/Qwen3.8-27B-DOT-Cuckoo-v2"
-# Released under Cuckoo Non-Commercial Research License v1.0 ("No patent license is granted for commercial use.")
 license-url: "https://github.com/Nondual-Observer/cuckoo-v2/blob/main/LICENSE"
 keywords:
   - "Cuckoo v2"
@@ -24,12 +22,29 @@ keywords:
   - "spherical weight editing"
   - "Distinction Observable Theory"
 references:
+  - type: article
+    title: "Non-Dyadic Involutory Hadamard Transforms, Spherical Codebook Quantization, and Zero-Unpack Co-Design for Data-Free 4-Bit Compression of Hybrid Reasoning Models"
+    authors:
+      - family-names: "Zhuk"
+        given-names: "Igor M."
+        orcid: "https://orcid.org/0009-0003-1670-8388"
+    year: 2026
+    doi: "10.5281/zenodo.24959653"
+  - type: article
+    title: "Sublinear Long-Context Prefill via Hyperbolic Non-Positional Block Indexing and Three-Way Coupled Gated Residual Absorption"
+    authors:
+      - family-names: "Zhuk"
+        given-names: "Igor M."
+        orcid: "https://orcid.org/0009-0003-1670-8388"
+    year: 2026
+    doi: "10.5281/zenodo.24959721"
   - type: book
     title: "Distinction Observable Theory (DOT), Volumes I-II"
     authors:
       - family-names: "Zhuk"
         given-names: "Igor M."
         orcid: "https://orcid.org/0009-0003-1670-8388"
+    year: 2026
     doi: "10.5281/zenodo.23481643"
   - type: software
     title: "Cuckoo v1 (Qwen/Qwen3.5-9B): A 4.45 GB Data-Free 4-Bit Reasoning Model with Norm-Preserving Anti-Loop Weight Editing"
@@ -37,4 +52,5 @@ references:
       - family-names: "Zhuk"
         given-names: "Igor M."
         orcid: "https://orcid.org/0009-0003-1670-8388"
+    year: 2026
     doi: "10.5281/zenodo.24706353"
