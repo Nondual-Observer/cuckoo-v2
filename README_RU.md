@@ -48,7 +48,7 @@ Cuckoo v2 представляет второе поколение сферич�
 
 ## Движки и быстрый старт
 
-- **Pure Julia + Metal (основной для Mac, MLX не нужен):** Apple Silicon от 24..32 ГБ RAM, Julia 1.10+ ([`Project.toml`](engine/julia_metal/Project.toml)), полный 256K в 20,4 ГиБ (15,7..25,2 ток/с, среднее по 3 прогонам).
+- **Julia + Metal (кастомные MSL-ядра, основной для Mac, без Python/MLX):** Apple Silicon от 24..32 ГБ RAM, Julia 1.10+ ([`Project.toml`](engine/julia_metal/Project.toml); оркестрация на Julia + встроенные MSL-ядра + автономные unit-тесты), полный 256K в 20,4 ГиБ (15,7..25,2 ток/с, среднее по 3 прогонам).
 - **Python + MLX:** Apple Silicon от 24..32 ГБ RAM, `pip install -r requirements-mlx.txt`, кастомные Metal-ядра и 4-битный KV.
 - **Python + CUDA / Triton:** NVIDIA SM80+ от 24 ГБ VRAM (Linux), `pip install -r requirements-cuda.txt`, Triton `W4A16`, `CUDAGraph` и батчинг B = 12..64.
 
@@ -58,10 +58,14 @@ python3 verification/verify_repo_integrity.py
 python3 verification/verify_paley2_hadamard_and_gates_cpu.py
 python3 run_cuckoo_v2.py --self-gate
 
+# 1b. Автономные unit-тесты MSL-ядер Julia + Metal без весов (Apple Silicon)
+julia --project=engine/julia_metal -e 'using Pkg; Pkg.instantiate()'
+julia --project=engine/julia_metal engine/julia_metal/test/runtests.jl
+
 # 2. Загрузка весов и токенизатора с Hugging Face
 huggingface-cli download Nondual-Observer/Qwen3.8-27B-DOT-Cuckoo-v2 --local-dir ./weights
 
-# 3a. Apple Silicon (Pure Julia + Metal, основной быстрый режим)
+# 3a. Apple Silicon (Julia + Metal/MSL, основной быстрый режим)
 julia --project=engine/julia_metal -e 'using Pkg; Pkg.instantiate()'
 python3 run_cuckoo_v2.py --backend julia \
   --sph ./weights/Qwen38_27B_v35_148G_SGNE49.sph \
@@ -77,13 +81,13 @@ python3 run_cuckoo_v2.py --backend mlx --kv-mode k4v4_s63 \
   --prompt "Вычисли 17 * 23 и кратко поясни."
 ```
 
-Для диалогового режима добавьте `--interactive`. Прямой запуск потокового Julia-воркера без Python: `julia --project=engine/julia_metal engine/julia_metal/cuckoo_27b_chat_worker.jl --sph=./weights/Qwen38_27B_v35_148G_SGNE49.sph --mtp=./weights/MTP_Qwen38_27B_v35_S255_FP16.sph --init-seq=16384`.
+Для диалогового режима добавьте `--interactive`. Прямой запуск потокового Julia-воркера без Python: `julia --project=engine/julia_metal engine/julia_metal/cuckoo_27b_chat_worker.jl --sph=./weights/Qwen38_27B_v35_148G_SGNE49.sph --mtp=./weights/MTP_Qwen38_27B_v35_S255_FP16.sph --init-seq=16384`. Локальный OpenAI/Ollama API-сервер (tool calls, потоковый SSE): `python3 engine/cuckoo_v2_server.py --sph ./weights/Qwen38_27B_v35_148G_SGNE49.sph --mtp ./weights/MTP_Qwen38_27B_v35_S255_FP16.sph --tokenizer ./weights/tokenizer.json --port 8000`.
 
 ## Содержимое репозитория
 
 - `article/`: основная статья релиза ([RU](article/ARTICLE_RU.md), [EN](article/ARTICLE_EN.md)) и две технические статьи: сжатие и SGNE-49 ([RU](article/COMPRESSION_RU.md), [EN](article/COMPRESSION_EN.md)), инференс и CAT(0) v2 ([RU](article/INFERENCE_AND_CAT0_RU.md), [EN](article/INFERENCE_AND_CAT0_EN.md)).
 - `run_cuckoo_v2.py` и `requirements-*.txt`: единый CLI для всех трёх бэкендов (`julia`, `mlx`, `cuda`).
-- `engine/` и `codec/`: автономные движки (Pure Julia + Metal, Python + MLX, Python + CUDA/Triton) и библиотека преобразований Пэли II.
+- `engine/` и `codec/`: автономные движки (Julia + Metal/MSL, Python + MLX, Python + CUDA/Triton) и библиотека преобразований Пэли II.
 - `cards/`, `benchmarks/`, `docs/`, `verification/`: 16 карточек и графиков (RU/EN), JSON-отчёты, [спецификация `.sph`](docs/SPH_V35_V40_READER_SPEC.md) и CPU-проверки.
 
 ## Цитирование

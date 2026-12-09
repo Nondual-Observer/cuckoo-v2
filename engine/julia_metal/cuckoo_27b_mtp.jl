@@ -1,7 +1,7 @@
 # cuckoo_27b_mtp.jl
 # ==============================================================================
 # Native Multi-Token Prediction (`MTP_v35_S255_FP16.sph`, `418 MiB` `i8`)
-# Speculative Decoding Engine for `Cuckoo v2` (`Qwen3.8-27B`) in Pure Julia + Metal!
+# Speculative Decoding Engine for `Cuckoo v2` (`Qwen3.8-27B`) in Julia + Metal/MSL!
 #
 # Key Kernel Innovations (`r_min` + `CAT(0)` + `M103`):
 #   1. `M103` Exact Dominator `KV-only` MTP Prefill (`_enc_mtp_prefill_kv_only!`):

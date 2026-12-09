@@ -1,6 +1,6 @@
 # cuckoo_27b_engine.jl
 # ==============================================================================
-# Pure Julia + Apple Metal (`0` Python, `0` MLX) Inference Engine for
+# Julia + Apple Metal (`Metal.jl` + custom MSL kernels, `0` Python, `0` MLX) Inference Engine for
 # `Cuckoo v2` (`Qwen3.8-27B`, `v35_148G_SGNE49.sph`, `64L = 48 GDN + 16 FullAttn`).
 #
 # Unified Subgraphs Shared Across `M=1` Decode, `Kt=2..4` Speculative Verify,

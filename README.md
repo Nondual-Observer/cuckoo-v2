@@ -48,7 +48,7 @@ On a standard 32 GB Apple MacBook, the 16-bit Qwen3.8-27B baseline cannot fit in
 
 ## Engines and Quickstart
 
-- **Pure Julia + Metal (primary for Mac, no MLX required):** Apple Silicon 24..32+ GB RAM, Julia 1.10+ ([`Project.toml`](engine/julia_metal/Project.toml)), full 256K in 20.4 GiB (15.7..25.2 tok/s, 3-run average).
+- **Julia + Metal (custom MSL, primary for Mac, no Python/MLX):** Apple Silicon 24..32+ GB RAM, Julia 1.10+ ([`Project.toml`](engine/julia_metal/Project.toml); Julia orchestration + embedded MSL kernels + standalone unit tests), full 256K in 20.4 GiB (15.7..25.2 tok/s, 3-run average).
 - **Python + MLX:** Apple Silicon 24..32+ GB RAM, `pip install -r requirements-mlx.txt`, custom Metal kernels and 4-bit KV.
 - **Python + CUDA / Triton:** NVIDIA SM80+ 24+ GB VRAM (Linux), `pip install -r requirements-cuda.txt`, Triton `W4A16`, `CUDAGraph`, and batching B = 12..64.
 
@@ -58,10 +58,14 @@ python3 verification/verify_repo_integrity.py
 python3 verification/verify_paley2_hadamard_and_gates_cpu.py
 python3 run_cuckoo_v2.py --self-gate
 
+# 1b. Standalone Julia Metal kernel unit tests without weights (Apple Silicon)
+julia --project=engine/julia_metal -e 'using Pkg; Pkg.instantiate()'
+julia --project=engine/julia_metal engine/julia_metal/test/runtests.jl
+
 # 2. Download weights and tokenizer from Hugging Face
 huggingface-cli download Nondual-Observer/Qwen3.8-27B-DOT-Cuckoo-v2 --local-dir ./weights
 
-# 3a. Apple Silicon (Pure Julia + Metal, primary fast runtime)
+# 3a. Apple Silicon (Julia + Metal/MSL, primary fast runtime)
 julia --project=engine/julia_metal -e 'using Pkg; Pkg.instantiate()'
 python3 run_cuckoo_v2.py --backend julia \
   --sph ./weights/Qwen38_27B_v35_148G_SGNE49.sph \
@@ -77,13 +81,13 @@ python3 run_cuckoo_v2.py --backend mlx --kv-mode k4v4_s63 \
   --prompt "Compute 17 * 23 and explain briefly."
 ```
 
-Add `--interactive` for multi-turn chat. Direct Julia NDJSON worker without Python: `julia --project=engine/julia_metal engine/julia_metal/cuckoo_27b_chat_worker.jl --sph=./weights/Qwen38_27B_v35_148G_SGNE49.sph --mtp=./weights/MTP_Qwen38_27B_v35_S255_FP16.sph --init-seq=16384`.
+Add `--interactive` for multi-turn chat. Direct Julia NDJSON worker without Python: `julia --project=engine/julia_metal engine/julia_metal/cuckoo_27b_chat_worker.jl --sph=./weights/Qwen38_27B_v35_148G_SGNE49.sph --mtp=./weights/MTP_Qwen38_27B_v35_S255_FP16.sph --init-seq=16384`. OpenAI/Ollama local API server (tool calls, SSE streaming): `python3 engine/cuckoo_v2_server.py --sph ./weights/Qwen38_27B_v35_148G_SGNE49.sph --mtp ./weights/MTP_Qwen38_27B_v35_S255_FP16.sph --tokenizer ./weights/tokenizer.json --port 8000`.
 
 ## Repository Contents
 
 - `article/`: main release article ([EN](article/ARTICLE_EN.md), [RU](article/ARTICLE_RU.md)) and two technical articles: compression & SGNE-49 ([EN](article/COMPRESSION_EN.md), [RU](article/COMPRESSION_RU.md)) and inference & CAT(0) v2 ([EN](article/INFERENCE_AND_CAT0_EN.md), [RU](article/INFERENCE_AND_CAT0_RU.md)).
 - `run_cuckoo_v2.py` & `requirements-*.txt`: unified CLI across all three backends (`julia`, `mlx`, `cuda`).
-- `engine/` & `codec/`: standalone runtimes (Pure Julia + Metal, Python + MLX, Python + CUDA/Triton) and Paley Type-II transform library.
+- `engine/` & `codec/`: standalone runtimes (Julia + Metal/MSL, Python + MLX, Python + CUDA/Triton) and Paley Type-II transform library.
 - `cards/`, `benchmarks/`, `docs/`, `verification/`: 16 cards and charts (EN/RU), JSON reports, [`.sph` specification](docs/SPH_V35_V40_READER_SPEC.md), and offline CPU verifiers.
 
 ## Citation

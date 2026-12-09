@@ -43,6 +43,6 @@ Every `.sph` container begins with a 16-byte binary prefix followed by a UTF-8 J
 
 ## 4. Reference Implementations
 
-- **Pure Julia + Apple Metal:** [`engine/julia_metal/cuckoo_27b_sph_loader.jl`](../engine/julia_metal/cuckoo_27b_sph_loader.jl)
+- **Julia + Apple Metal (custom MSL):** [`engine/julia_metal/cuckoo_27b_sph_loader.jl`](../engine/julia_metal/cuckoo_27b_sph_loader.jl)
 - **Python / MLX Metal:** [`engine/metal_mlx/07_cuckoo_27b_metal_engine.py`](../engine/metal_mlx/07_cuckoo_27b_metal_engine.py)
 - **NVIDIA CUDA / Triton:** [`engine/cuda_triton/04_sph3_universal_cuda_engine.py`](../engine/cuda_triton/04_sph3_universal_cuda_engine.py)

@@ -2,7 +2,7 @@
 # ==============================================================================
 # Direct Zero-Python `.sph` v3.5 Mixed-Sphere (`u4 S63_FP16` + `i8 S255_FP16`)
 # Loader for `Qwen3.8-27B Cuckoo v2` (`14.79 GiB`) + `MTP v35 i8` (`0.41 GiB`)
-# in Pure Julia + `Metal.jl`.
+# in Julia + `Metal.jl` (zero Python).
 #
 # Supports:
 #   - Concrete `MtlVec{T} = MtlVector{T, Metal.PrivateStorage}` (0 dynamic dispatch)

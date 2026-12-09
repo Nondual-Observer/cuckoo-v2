@@ -4,7 +4,7 @@
 run_cuckoo_v2.py
 ================================================================================
 Unified CLI launcher for Cuckoo v2 (Qwen3.8-27B) across all three backends:
-  1. `julia` : Pure Julia + Apple Metal (`engine/julia_metal/`, recommended on macOS
+  1. `julia` : Julia + Apple Metal with custom MSL kernels (`engine/julia_metal/`, recommended on macOS
                Apple Silicon; uses native `Metal.jl` directly, does NOT require MLX).
   2. `mlx`   : Python + Apple MLX (`engine/metal_mlx/`, macOS Apple Silicon).
   3. `cuda`  : Python + NVIDIA CUDA / Triton (`engine/cuda_triton/`, Linux NVIDIA GPU).
@@ -13,7 +13,7 @@ Examples:
   # Self-check CLI, chat template, backend selector, and SPH header reader on CPU:
   python3 run_cuckoo_v2.py --self-gate
 
-  # Apple Silicon via Pure Julia + Metal (fastest, 256K CAT(0) v2 + MTP):
+  # Apple Silicon via Julia + Metal/MSL (fastest, 256K CAT(0) v2 + MTP):
   python3 run_cuckoo_v2.py --backend julia \
     --sph ./weights/Qwen38_27B_v35_148G_SGNE49.sph \
     --mtp ./weights/MTP_Qwen38_27B_v35_S255_FP16.sph \
@@ -244,7 +244,7 @@ def _validate_cli_args(args: argparse.Namespace) -> None:
 def run_julia_backend(args: argparse.Namespace) -> None:
     if args.mtp is None or not args.mtp.exists():
         raise FileNotFoundError(
-            "Pure Julia worker (`cuckoo_27b_chat_worker.jl`) requires `--mtp ./weights/MTP_Qwen38_27B_v35_S255_FP16.sph`."
+            "Julia + Metal/MSL worker (`cuckoo_27b_chat_worker.jl`) requires `--mtp ./weights/MTP_Qwen38_27B_v35_S255_FP16.sph`."
         )
     if shutil.which(args.julia_bin) is None:
         raise RuntimeError(f"Julia binary not found: {args.julia_bin}. Install Julia >= 1.10.")
@@ -262,7 +262,7 @@ def run_julia_backend(args: argparse.Namespace) -> None:
         f"--mtp={args.mtp.resolve()}",
         f"--init-seq={args.init_seq}",
     ]
-    print(f"[CLI] Launching Pure Julia + Metal worker: {' '.join(cmd)}", flush=True)
+    print(f"[CLI] Launching Julia + Metal/MSL worker: {' '.join(cmd)}", flush=True)
     proc = subprocess.Popen(
         cmd,
         stdin=subprocess.PIPE,
@@ -653,7 +653,7 @@ def run_self_gates() -> None:
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(description="Unified Cuckoo v2 launcher (Pure Julia + Metal, Python MLX, Python CUDA/Triton)")
+    ap = argparse.ArgumentParser(description="Unified Cuckoo v2 launcher (Julia + Metal/MSL, Python MLX, Python CUDA/Triton)")
     ap.add_argument("--self-gate", action="store_true", help="Run blind CPU self-verification without weights/GPU")
     ap.add_argument("--backend", choices=["auto", "julia", "mlx", "cuda"], default="auto")
     ap.add_argument("--sph", type=Path, default=Path("./weights/Qwen38_27B_v35_148G_SGNE49.sph"))

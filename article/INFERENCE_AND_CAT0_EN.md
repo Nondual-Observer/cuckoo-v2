@@ -44,7 +44,7 @@ Input token (or MTP draft batch)
 
 At 256K context, linearly reading the entire far cache on every step slows decoding dramatically. Simple sparse indices such as Quest [Tang et al., 2024] summarize each block with a coordinate bounding box (min and max per channel), but real documents containing Markdown tables or Base64 blocks inflate those boxes until relevant blocks become indistinguishable from background noise.
 
-In the primary Pure Julia + Metal engine, the far 4-bit tier is indexed by **CAT(0) v2** (kernels `cat0_build_poles_ring`, `cat0_dots_parallel`, and `cat0_softmax_top16` in [`cuckoo_27b_metal_kernels.jl`](../engine/julia_metal/cuckoo_27b_metal_kernels.jl)). Far history is split into 64-token blocks (4096 blocks at 256K; buffer allocated up to 4608 blocks). To prevent two distinct facts inside the same block from averaging each other out, every 64-token block is divided into two 32-token half-blocks.
+In the primary Julia + Metal/MSL engine, the far 4-bit tier is indexed by **CAT(0) v2** (kernels `cat0_build_poles_ring`, `cat0_dots_parallel`, and `cat0_softmax_top16` in [`cuckoo_27b_metal_kernels.jl`](../engine/julia_metal/cuckoo_27b_metal_kernels.jl)). Far history is split into 64-token blocks (4096 blocks at 256K; buffer allocated up to 4608 blocks). To prevent two distinct facts inside the same block from averaging each other out, every 64-token block is divided into two 32-token half-blocks.
 
 Within each 32-token half-block over the 192 semantic key coordinates (NoPE-192, $k_t \in \mathbb{R}^{192}$), the engine computes the **Einstein hyperbolic midpoint** [Ungar, 2008; Gülçehre et al., 2019]:
 
@@ -102,15 +102,15 @@ In the Python + MLX runtime, a two-step Metal verification kernel returns interm
 
 ## 4. Standalone Engines and 256K Speed Profile
 
-None of the three engines unpacks 4-bit weights to FP16 in memory: all three perform direct matmul on packed nibbles with in-register `lut16` decoding and FWHT64. Notably, the primary Julia engine **does not use MLX and does not depend on Python**: it calls native Apple Metal directly via `Metal.jl`.
+None of the three engines unpacks 4-bit weights to FP16 in memory: all three perform direct matmul on packed nibbles with in-register `lut16` decoding and FWHT64. Notably, the primary Julia engine **does not use MLX and does not depend on Python**: roughly 2,400 lines of Julia hold the entire orchestration stack (`.sph` loader, KV arena, `CAT(0)` scheduling, MTP loop, and single-command-buffer dispatch) and launch native Apple Metal via `Metal.jl` driving custom embedded MSL kernels ([`cuckoo_27b_metal_kernels.jl`](../engine/julia_metal/cuckoo_27b_metal_kernels.jl)), with standalone weight-free kernel unit tests in [`engine/julia_metal/test/runtests.jl`](../engine/julia_metal/test/runtests.jl).
 
 | Engine & Launch | Platform | Dependencies | Key Features |
 | :--- | :--- | :--- | :--- |
-| **Pure Julia + Metal** *(primary for Mac)* · `run_cuckoo_v2.py --backend julia` | Apple Silicon M1..M4 (24..32 GB RAM) | Julia 1.10+, `Metal.jl`, `JSON.jl` ([`Project.toml`](../engine/julia_metal/Project.toml)) | Native Metal without MLX; full 256K in 20.4 GiB, CAT(0) v2, required MTP (M103 + `r_min`) in worker |
+| **Julia + Metal (custom MSL)** *(primary for Mac)* · `run_cuckoo_v2.py --backend julia` | Apple Silicon M1..M4 (24..32 GB RAM) | Julia 1.10+, `Metal.jl`, `JSON.jl` ([`Project.toml`](../engine/julia_metal/Project.toml)) | Native Metal.jl + custom MSL kernels without Python/MLX; full 256K in 20.4 GiB, CAT(0) v2, required MTP (M103 + `r_min`), unit tests in `test/runtests.jl` |
 | **Python + MLX** · `run_cuckoo_v2.py --backend mlx` | Apple Silicon M1..M4 (24..32 GB RAM) | Python 3.10+, `mlx >= 0.22`, `numpy`, `tokenizers` ([`requirements-mlx.txt`](../requirements-mlx.txt)) | Custom Metal kernels, 4-bit KV, and optional MTP (up to 19.8 tok/s in [`49_cuckoo_27b_metal_turbo_v5.py`](../engine/metal_mlx/49_cuckoo_27b_metal_turbo_v5.py)) |
 | **Python + CUDA / Triton** · `run_cuckoo_v2.py --backend cuda` | NVIDIA SM80+ (24+ GB VRAM, Linux) | Python 3.10+, `torch >= 2.4`, `triton >= 3.0`, `numpy`, `tokenizers` ([`requirements-cuda.txt`](../requirements-cuda.txt)) | Triton `W4A16` Tensor Cores, 4-bit KV, optional MTP (M103 + `r_min`), `CUDAGraph` ($B = 1$), and batching $B = 12..64$ |
 
-Full speed and memory profile of the primary Pure Julia + Metal engine from 0.5K to 256K (direct comparison with Bonsai 2.5 and the plot are in [ARTICLE_EN.md](ARTICLE_EN.md)):
+Full speed and memory profile of the primary Julia + Metal/MSL engine from 0.5K to 256K (direct comparison with Bonsai 2.5 and the plot are in [ARTICLE_EN.md](ARTICLE_EN.md)):
 
 | Context | Prefill, tok/s ↑ | Base Decode ($M = 1$), tok/s ↑ | MTP Decode Median ($K = 2$), tok/s ↑ | MTP Decode Math ($K = 2$), tok/s ↑ | Metal Memory, GiB ↓ |
 | :---: | ---: | ---: | ---: | ---: | ---: |
